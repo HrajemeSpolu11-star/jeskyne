@@ -10,18 +10,22 @@ import {
   low,
   floor,
   center,
+  pickups,
 } from "./rules.js";
 const el = (id) => document.getElementById(id);
 el("error").textContent =
   "Grafiku se nepodařilo spustit. Zkontroluj WebGL 2 a hardwarovou akceleraci.";
 const renderer = new T.WebGLRenderer(),
   scene = new T.Scene(),
-  camera = new T.PerspectiveCamera(73, 1, 0.035, 50);
+  camera = new T.PerspectiveCamera(73, 1, 0.035, 80);
 document.body.append(renderer.domElement);
 scene.background = new T.Color(0x040608);
-scene.fog = new T.Fog(0x040608, 2, 11);
-const { stone, items } = world(scene),
+scene.fog = new T.Fog(0x040608, 6, 25);
+const { stone, items, gate } = world(scene),
   uniforms = stone.uniforms;
+const torch=new T.SpotLight(0xffe6c6,9,24,.56,.45,1.6);
+scene.add(torch,torch.target,new T.AmbientLight(0x8799ad,.12));
+let vx=0,vs=0,beam=1;
 let economy = true,
   show = false,
   frames = 0,
@@ -64,7 +68,7 @@ function sound(hz, duration, volume) {
 function stop(reason) {
   if (mode !== "play") return;
   mode = reason;
-  keys.clear();
+  keys.clear();vx=vs=0;
   document.exitPointerLock?.();
   el("hud").hidden = true;
   el("menu").hidden = false;
@@ -76,17 +80,17 @@ function stop(reason) {
   el("story").textContent = {
     pause: "Vzduch i baterie zůstávají během pauzy beze změny.",
     won:
-      "Ventilátor se rozběhl. Přežil jsi první zával. Čas průchodu " +
+      "Výtah se rozběhl. Unikl jsi ze zavalené štoly. Čas průchodu " +
       age.toFixed(1) +
       " s.",
-    lost: "Došel ti vzduch. Pojistku hledej ve žluté bedně před průlezem.",
+    lost: "Došel ti vzduch. Obnov ventilaci co nejdříve.",
   }[mode];
   el("start").textContent = mode === "pause" ? "Pokračovat →" : "Znovu →";
 }
 el("start").onclick = () => {
   if (mode !== "pause") {
     p = fresh();
-    age = walk = step = 0;
+    age = walk = step = 0;vx=vs=0;beam=1;
     yaw = -0.22;
     pitch = -0.14;
   }
@@ -124,6 +128,7 @@ addEventListener("keydown", (e) => {
   if (k === "KeyP" || k === "Escape") stop("pause");
   if (k === "KeyI") show = !show;
   if (k === "KeyF" && p.power) p.on = !p.on;
+  if(k==="KeyR")p.mode=p.mode==="wide"?"focus":"wide";
   if (k === "KeyC" && !low(p.s)) p.duck = !p.duck;
   if (k === "KeyE" && near(p)) {
     use(p);
@@ -143,50 +148,26 @@ function update(dt) {
   const x = held("KeyD") - held("KeyA"),
     z = held("KeyW") - held("KeyS"),
     len = Math.hypot(x, z);
-  const rush = len && !p.duck && (held("ShiftLeft") || held("ShiftRight"));
-  if (len) {
-    const d = (dt * (p.duck ? 1.08 : rush ? 3.5 : 1.9)) / len;
-    move(
-      p,
-      d * (x * Math.cos(yaw) - z * Math.sin(yaw)),
-      d * (z * Math.cos(yaw) + x * Math.sin(yaw)),
-    );
-    walk += d * len;
-    if (walk > step) {
-      sound(92, 0.16, 0.069);
-      step = walk + 0.74;
-    }
-  }
-  tick(p, dt, rush);
+  const rush=Boolean(len&&!p.duck&&p.stamina>5&&(held("ShiftLeft")||held("ShiftRight")));
+  const speed=p.duck?1.05:rush?3.6:2.05;
+  const tx=len?speed*(x*Math.cos(yaw)-z*Math.sin(yaw))/len:0;
+  const ts=len?speed*(z*Math.cos(yaw)+x*Math.sin(yaw))/len:0;
+  vx=T.MathUtils.damp(vx,tx,len?10:17,dt);vs=T.MathUtils.damp(vs,ts,len?10:17,dt);
+  const ox=p.x,os=p.s;move(p,vx*dt,vs*dt);
+  walk+=Math.hypot(p.x-ox,p.s-os);
+  if(walk>step){sound(p.duck?72:92,.13,rush?.09:.055);step=walk+(p.duck?.48:.76);}
+  tick(p,dt,rush);
   if (p.phase === "lost") return stop("lost");
-  const hint = {
-    fuse: "E  /  Vzít pojistku",
-    cell: "E  /  Vyměnit baterii",
-    fan: p.fuse
-      ? "E  /  Spustit ventilaci"
-      : "Chybí pojistka · vrať se ke žluté bedně",
-  };
-  el("tip").textContent =
-    hint[near(p)] ||
-    (p.s < -0.95
-      ? "Zával · tudy se nedostanu"
-      : !p.duck && p.s > 12.5 && p.s < 19.5
-        ? "C  /  Přikrčit se"
-        : low(p.s)
-          ? "Nízký strop"
-          : p.duck
-            ? "C  /  Postavit se"
-            : "");
-  el("task").textContent = p.fuse
-    ? "Spusť ventilaci na konci štoly"
-    : "Najdi žlutou bednu s pojistkou";
+  const hint={fuse:"E / Vzít pojistku",cell:"E / Vyměnit baterii",cell2:"E / Vyměnit baterii",card:"E / Vzít přístupovou kartu",fan:p.fuse?"E / Obnovit ventilaci":"Chybí pojistka",lift:p.card?"E / Spustit výtah":"Chybí přístupová karta"};
+  el("tip").textContent=hint[near(p)]||(p.s<-.95?"Zával · tudy ne":low(p.s)?"Nízký strop":!p.duck&&((p.s>12&&p.s<19)||(p.s>51&&p.s<58))?"C / Přikrčit se":p.duck?"C / Postavit se":"");
+  el("task").textContent=!p.fuse?"Najdi žlutou bednu s pojistkou":!p.vent?"Obnov ventilaci a otevři cestu":!p.card?"Najdi přístupovou kartu ve velkém dómu":"Dostaň se k výtahu";
   el("meters").textContent =
     "Vzduch   " +
     Math.ceil(p.air) +
     " %\nSvítilna " +
     Math.ceil(p.power) +
     " %" +
-    (p.on ? "" : " · vypnuto");
+    (p.on ? "" : " · vypnuto")+"\nVýdrž "+Math.ceil(p.stamina)+" %\nRežim "+(p.mode==="focus"?"dálkový":"široký")+" · R";
   el("meters").style.color = p.air < 25 ? "#ff814d" : "#fff";
 }
 let previous = performance.now(),
@@ -198,7 +179,7 @@ function frame(t) {
   if (mode === "play" || mode === "menu") {
     const intro = mode === "menu";
     eye = p.duck
-      ? Math.min(1.05, T.MathUtils.damp(eye, 0.92, 12, dt))
+      ? T.MathUtils.damp(eye, 0.88, 14, dt)
       : T.MathUtils.damp(eye, 1.53, 12, dt);
     camera.position.set(
       p.x,
@@ -207,7 +188,7 @@ function frame(t) {
           ? 1.42
           : eye -
             0.93 * (1 - clamp(age / 1.65, 0, 1)) +
-            0.023 * Math.sin(walk * 8.5)),
+            0.023 * Math.sin(walk * 8.5) * Math.min(1,Math.hypot(vx,vs))),
       -p.s,
     );
     camera.rotation.set(intro ? -0.1 : pitch, intro ? 0.24 : yaw, 0, "YXZ");
@@ -216,9 +197,14 @@ function frame(t) {
       .set(0.24, -0.24, 0)
       .applyQuaternion(camera.quaternion)
       .add(camera.position);
-    uniforms.beam.value = p.on ? 1 : 0;
-    items[0].visible = !p.fuse;
-    items[1].visible = !p.cell;
+    beam=T.MathUtils.damp(beam,p.on?Math.min(1,.17+p.power/24):0,12,dt);
+    const flicker=p.power<10&&p.on?(.78+.22*Math.sin(age*19)**2):1;
+    uniforms.beam.value=beam*flicker;
+    uniforms.focus.value=T.MathUtils.damp(uniforms.focus.value,p.mode==="focus"?1:0,9,dt);
+    torch.position.copy(uniforms.light.value);
+    torch.target.position.copy(torch.position).addScaledVector(uniforms.aim.value,10);
+    torch.angle=.56-.29*uniforms.focus.value;torch.intensity=9*beam*flicker;
+    items.forEach((g,i)=>g.visible=!p[pickups[i].id]);gate.visible=!p.vent;
     renderer.render(scene, camera);
     frames++;
     if (t - last > 650) {

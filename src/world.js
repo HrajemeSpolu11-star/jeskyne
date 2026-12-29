@@ -1,6 +1,6 @@
 import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { center, width, floor, clamp } from "./rules.js";
+import { center, width, floor, height, obstacles, pickups } from "./rules.js";
 import { rock, random } from "./rock.js";
 export function world(scene) {
   const rand = random(31),
@@ -11,7 +11,7 @@ export function world(scene) {
   const { sin, cos, abs } = Math;
   // Sweep an uneven, rounded rectangular section along the mine.
   const sides = 84;
-  for (let j = 0; j <= 378; j++) {
+  for (let j = 0; j <= 740; j++) {
     const s = j * 0.1 - 5;
     for (let k = 0; k < sides; k++) {
       const a = (k * 2 * Math.PI) / sides,
@@ -19,9 +19,7 @@ export function world(scene) {
       const x = shape(cos(a)),
         y = shape(sin(a));
       const u = s + 0.055 * (rand() - 0.5);
-      const roof = 2.78 + 0.22 * sin(s * 1.6) + 0.19 * cos(s * 0.7);
-      const height =
-        roof + (1.33 - roof) * clamp(Math.min(s - 14, 18 - s) * 1.8, 0, 1);
+      const roofHeight = height(s);
       const layer = 3.1 * y - 0.77 * u + 0.22 * sin(u * 1.8) + x * 0.6;
       const tooth =
         0.095 * sin(layer * 4) +
@@ -32,7 +30,7 @@ export function world(scene) {
       positions.push(
         center(u) + x * r,
         floor(u) +
-          (1 + y) * height * 0.5 +
+          (1 + y) * roofHeight * 0.5 +
           (y < -0.78 ? 0.026 * (rand() - 0.5) : tooth * 0.68),
         -u,
       );
@@ -53,7 +51,13 @@ export function world(scene) {
   const normals = flat.attributes.normal;
   for (let i = 0; i < normals.array.length; i++)
     normals.array[i] = 0.63 * normals.array[i] + 0.37 * smooth.array[i];
-  parts.push(flat);
+  const stride=sides*6;
+  for(let j=0;j<740;j+=80){
+    const g=new T.BufferGeometry(),start=j*stride*3,end=Math.min(740,j+80)*stride*3;
+    for(const key of ["position","normal"])g.setAttribute(key,new T.Float32BufferAttribute(flat.attributes[key].array.slice(start,end),3));
+    g.computeBoundingSphere();scene.add(new T.Mesh(g,stone));
+  }
+  tube.dispose();flat.dispose();
   function rubble(x, s, y, r, detail = 0) {
     const g = new T.IcosahedronGeometry(r, detail);
     g.deleteAttribute("uv");
@@ -64,8 +68,8 @@ export function world(scene) {
     g.translate(center(s) + x, floor(s) + y, -s);
     parts.push(g);
   }
-  for (let i = 0; i < 940; i++) {
-    const s = rand() * 35 - 4,
+  for (let i = 0; i < 1700; i++) {
+    const s = rand() * 71 - 4,
       edge = rand() < 0.8;
     rubble(
       (rand() < 0.5 ? 1 : -1) *
@@ -85,13 +89,15 @@ export function world(scene) {
       1,
     );
   }
-  for (let i = 0; i < 60; i++) rubble(rand() * 5 - 2.5, 31.8, rand() * 3, 0.76);
+  for (let i = 0; i < 60; i++) rubble(rand() * 5 - 2.5, 69, rand() * 3, 0.76);
+  for(const o of obstacles)rubble(o.x,o.s,.14,o.r,1);
   const geo = mergeGeometries(parts);
   scene.add(new T.Mesh(geo, stone));
+  for(const g of parts)g.dispose();
   const box = (parent, x, y, z, w, h, d, color) => {
     const m = new T.Mesh(
       new T.BoxGeometry(w, h, d),
-      new T.MeshBasicMaterial({ color }),
+      new T.MeshStandardMaterial({ color, roughness:.74, metalness:.18 }),
     );
     m.position.set(x, y, z);
     parent.add(m);
@@ -103,9 +109,9 @@ export function world(scene) {
     scene.add(g);
     return g;
   }
-  const items = [group(8, -0.52), group(21, 0.48)];
+  const items = pickups.map(o=>group(o.s,o.x));
   items.forEach((g, i) => {
-    const color = i ? 0x73cbbc : 0xffae41;
+    const color = i===0 ? 0xffae41 : i===2 ? 0x6daaff : 0x73cbbc;
     g.rotation.y = i ? -0.32 : 0.26;
     box(g, 0, 0.19, 0, 0.55, 0.38, 0.38, 0x423e34);
     box(g, 0, 0.37, 0, 0.58, 0.075, 0.41, color);
@@ -115,13 +121,15 @@ export function world(scene) {
     box(g, 0, 0.49, 0.068, 0.15, 0.08, 0.01, color);
     box(g, 0, 0.83, 0, 0.085, 0.085, 0.085, color).rotation.z = 0.785;
   });
-  const fan = group(30, 0);
+  const fan = group(29, .9);
+  fan.scale.set(.43,.7,.5);
+  fan.rotation.y=-.65;
   box(fan, 0, 1.3, 0, 3.8, 3, 0.3, 0x282e2e);
   for (let i = -6; i <= 6; i++)
     box(fan, i * 0.24, 1.3, 0.16, 0.022, 3, 0.02, 0x47473f);
   const disc = new T.Mesh(
     new T.CircleGeometry(0.84, 48),
-    new T.MeshBasicMaterial({ color: 0x101518 }),
+    new T.MeshStandardMaterial({ color: 0x101518 }),
   );
   disc.position.set(0, 1.42, 0.19);
   fan.add(disc);
@@ -151,5 +159,18 @@ export function world(scene) {
     );
   box(fan, 0, 0.51, 0.28, 0.44, 0.28, 0.13, 0xb0762c);
   box(fan, 0, 0.53, 0.35, 0.23, 0.055, 0.02, 0xff5322);
-  return { stone, items };
+  const gate=group(31,0);
+  box(gate,0,1.3,0,2.4,2.5,.18,0x444c4d);
+  for(let i=-4;i<=4;i++)box(gate,i*.25,1.3,.14,.045,2.5,.08,0x869090);
+  const lift=group(68.1,0);
+  box(lift,0,1.4,0,3.8,3,.32,0x303b40);
+  for(const x of [-.9,.9])box(lift,x,1.35,.2,1.65,2.65,.12,0x536069);
+  box(lift,0,1.1,.29,.27,.39,.11,0x344c50);
+  for(const x of [-1.25,1.25])box(lift,x,2.3,.31,.16,.12,.08,0xff9a32);
+  for(const s of [4,12,24,34,48,59,64]){
+    const g=group(s,0),w=width(s)-.28;
+    for(const x of [-w,w])box(g,x,1.25,0,.19,2.5,.24,0x443329);
+    box(g,0,2.48,0,w*2+.24,.2,.26,0x503b2b);
+  }
+  return {stone,items,gate};
 }

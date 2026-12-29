@@ -56,15 +56,16 @@ export function rock() {
     uniforms: {
       stone: { value: stoneMap() },
       beam: { value: 1 },
+      focus: { value: 0 },
       aim: { value: new T.Vector3() },
       light: { value: new T.Vector3() },
     },
     vertexShader: `varying vec3 P,N;
- void main(){P=position;N=normal;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
+ void main(){P=(modelMatrix*vec4(position,1.)).xyz;N=mat3(modelMatrix)*normal;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
     fragmentShader: `varying vec3 P,N;
  uniform sampler2D stone;
  uniform vec3 aim,light;
- uniform float beam;
+ uniform float beam,focus;
  void main(){
  vec3 V=cameraPosition-P;
  float d=length(V);
@@ -83,16 +84,18 @@ export function rock() {
  float wet=smoothstep(.57,.84,patchy);
  vec3 base=mix(vec3(.32,.33,.34),vec3(.54,.42,.29),smoothstep(.35,.76,patchy));
  base*=.43+h*.98+.25*texture2D(stone,q.xz*4.+q.y).r;
- base*=.56+.44*smoothstep(0.,.068,seam);
+ base*=.44+.56*smoothstep(0.,.075,seam);
+ float crack=abs(fract(strata*3.7+.12*sin(P.z*1.9)+.22*patchy)-.5);
+ base*=.62+.38*smoothstep(.015,.052,crack);
  base+=vec3(.17,.16,.14)*vein;
  vec3 L=normalize(light-P);
  n=normalize(n-grad*1.45);
  float angle=dot(-V,aim);
- float cone=(.18+.68*smoothstep(.63,.91,angle)+.55*smoothstep(.91,1.,angle))*beam;
+ float cone=mix(.13*smoothstep(.42,.68,angle)+.85*smoothstep(.65,.94,angle)+.62*smoothstep(.92,1.,angle),.05*smoothstep(.65,.88,angle)+2.25*smoothstep(.90,.995,angle),focus)*beam;
  float diffuse=max(0.,dot(n,L));
  float shine=pow(max(0.,dot(reflect(-L,n),V)),22.)*wet;
- vec3 col=base*vec3(.28,.34,.41)*(.42+.58*diffuse)+cone*(base*(.23+diffuse)*vec3(1.12,1.,.84)+.48*shine)/(1.+.118*d*d);
- col=mix(col,vec3(.016,.023,.032),smoothstep(1.,13.,d));
+ vec3 col=base*vec3(.12,.15,.19)*(.35+.65*diffuse)+cone*(base*(.23+diffuse)*vec3(1.12,1.,.84)+.48*shine)/(1.+.118*d*d);
+ col=mix(col,vec3(.016,.023,.032),smoothstep(2.,mix(15.,23.,focus),d));
  gl_FragColor=vec4(col,1.);
  }`,
   });

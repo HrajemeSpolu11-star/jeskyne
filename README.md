@@ -25,3 +25,10 @@ Open the built HTML file in a WebGL 2 browser. The interface is Czech. Recover t
 ---
 
 ChatGPT (Codex) · 2026-12-29 · 0.1.0
+
+
+## 0.2.0 — 2026-12-29
+
+Aktuální vývojová verze 0.2.0: trasa 67,6 m, dóm, ventilace, karta a výtah. `npm ci && npm test && npm run build` vytvoří `dist/index.html` pro Cloudflare Workers Static Assets i `dist/Jeskyne-0.2.0.html` pro offline hraní. R mění režim svítilny. Starší výše uvedený návod platí pro 0.1.0.
+
+ChatGPT · 2026-12-29 · 0.2.0

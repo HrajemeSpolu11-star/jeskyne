@@ -27,13 +27,15 @@
       height: 100%;
     }
     canvas {
-      z-index: -1;
+      z-index: 0;
     }
     #shade {
+      z-index: 1;
       background: radial-gradient(ellipse, transparent 35%, #04070b95);
       pointer-events: none;
     }
     #menu {
+      z-index: 3;
       padding: 9vh 8vw;
       background: linear-gradient(
         90deg,
@@ -89,6 +91,7 @@
       letter-spacing: 0.05em;
     }
     #hud {
+      z-index: 2;
       padding: 5vh 4vw;
       text-shadow: 0 2px 6px black;
       pointer-events: none;
@@ -130,6 +133,7 @@
       letter-spacing: 0.05em;
     }
     #error {
+      z-index: 4;
       position: fixed;
       bottom: 5px;
       color: orange;
@@ -149,14 +153,14 @@
       <h1 id="title">JESKYNĚ</h1>
       <p id="story">
         Za tebou se zřítila štola. Vzduch houstne.<br />Najdi pojistku a spusť
-        ventilaci na konci tunelu.
+        ventilaci. Prozkoumej dóm, najdi kartu a dostaň se k výtahu.
       </p>
       <button id="start">Probudit se &nbsp; →</button>
       <footer>
         WASD · pohyb &nbsp; / &nbsp; myš nebo šipky · pohled<br />E · použít
         &nbsp; / &nbsp; F · světlo &nbsp; / &nbsp; C · dřep &nbsp; / &nbsp;
-        Shift · běh<br />P · pauza &nbsp; / &nbsp; G · kvalita &nbsp; / &nbsp; I
-        · výkon<br /><span id="quality"></span> &nbsp; · &nbsp; v0.1.0
+        Shift · běh &nbsp; / &nbsp; R · režim svítilny<br />P · pauza &nbsp; / &nbsp; G · kvalita &nbsp; / &nbsp; I
+        · výkon<br /><span id="quality"></span> &nbsp; · &nbsp; v0.2.0
       </footer>
     </section>
     <div id="error">Načítám jeskyni…</div>

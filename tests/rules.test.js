@@ -1,41 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fresh, move, tick, use, center, width, near } from "../src/rules.js";
-test("Zával a boční hranice", () => {
-  const p = fresh();
-  for (let i = 0; i < 100; i++) move(p, 1, -0.1);
-  assert.equal(p.s, -1.45);
-  assert.ok(p.x < center(p.s) + width(p.s));
-});
-test("Bez pojistky nelze spustit ventilaci", () => {
-  const p = fresh();
-  p.s = 29;
-  use(p);
-  assert.equal(p.phase, "play");
-});
-test("Průchod, blokace stropem a restart", () => {
-  const p = fresh();
-  for (let i = 0; i < 340; i++) {
-    move(p, 0, 0.1);
-    if (near(p)) use(p);
-    if (i === 150) {
-      assert.ok(p.s <= 14);
-      p.duck = true;
-    }
-  }
-  assert.equal(p.phase, "won");
-  assert.ok(p.cell && p.fuse);
-  assert.equal(fresh().fuse, false);
-});
-test("Baterie, vzduch a běh", () => {
-  const p = fresh();
-  p.on = false;
-  tick(p, 10, false);
-  assert.equal(p.power, 60);
-  p.on = true;
-  tick(p, 53, false);
-  assert.equal(p.on, false);
-  assert.ok(p.air > 0);
-  tick(p, 35, true);
-  assert.equal(p.phase, "lost");
-});
+import {fresh,move,tick,use,center,width,near,low,height,END,obstacles} from "../src/rules.js";
+const at=(p,s,x=0)=>{p.s=s;p.x=center(s)+x;};
+test("zával a hranice",()=>{const p=fresh();move(p,4,-10);assert.equal(p.s,-1.45);assert.ok(Math.abs(p.x-center(p.s))<=width(p.s)-.54+1e-8);});
+test("oba nízké průlezy a blokace brány",()=>{const p=fresh();at(p,13.8);move(p,0,1);assert.ok(p.s<=14);p.duck=true;move(p,0,4.5);assert.ok(p.s>18);p.duck=false;at(p,30.5);move(p,0,2);assert.ok(p.s<=30.8);p.vent=true;at(p,52.8);move(p,0,1);assert.ok(p.s<=53);p.duck=true;move(p,0,4.5);assert.ok(p.s>57);});
+test("ventilace a výtah vyžadují předměty",()=>{const p=fresh();at(p,29,.9);use(p);assert.equal(p.vent,false);at(p,8,-.52);use(p);assert.ok(p.fuse);at(p,29,.9);use(p);assert.ok(p.vent);at(p,67);use(p);assert.equal(p.phase,"play");at(p,44,1.55);use(p);assert.ok(p.card);at(p,67);use(p);assert.equal(p.phase,"won");});
+test("druhá baterie, režimy světla a výdrž",()=>{const p=fresh();p.on=false;tick(p,10,false);assert.equal(p.power,75);p.on=true;p.mode="focus";tick(p,10,true);assert.equal(p.power,62.5);assert.equal(p.stamina,0);at(p,21,.48);use(p);assert.equal(p.power,100);at(p,60,-.65);use(p);assert.ok(p.cell2);p.vent=true;tick(p,5,false);assert.ok(p.stamina>0);});
+test("vyčerpání kyslíku a konec hry",()=>{const p=fresh();tick(p,70,true);assert.equal(p.phase,"lost");const s=p.s;move(p,0,1);assert.equal(p.s,s);});
+test("prostorová interakce a dóm",()=>{const p=fresh();at(p,44,-2);assert.equal(near(p),undefined);assert.ok(width(43)>4);assert.ok(height(43)>6);assert.ok(height(16)<1.4);assert.ok(low(55));assert.ok(END>67);});
+test("kolize s velkým kamenem",()=>{const p=fresh(),o=obstacles[0];at(p,o.s-1,o.x);move(p,0,1);assert.ok(Math.hypot(p.x-center(o.s)-o.x,p.s-o.s)>=o.r+.27-1e-6);});
