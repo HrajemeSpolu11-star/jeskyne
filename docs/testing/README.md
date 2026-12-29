@@ -1,0 +1,9 @@
+# Kontrola 0.1.0
+
+2026-12-29 · npm test 4/4. Pokryty hranice, absence pojistky, průlez s dokončením, baterie a vzduch. Chromium se SwiftShaderem otevřelo lokální HTML. Automatizovaný průchod s řízeným časem dosáhl obrazovky NÁDECH. Nejde o měření FPS na cílovém zařízení.
+
+Před vydáním ověř na Windows také ztrátu zaměření, pauzu, restart po prohře, oba režimy grafiky a stav bez WebGL 2.
+
+---
+
+ChatGPT (Codex) · 2026-12-29 · 0.1.0

@@ -1,1 +1,27 @@
 # jeskyne
+
+**Jeskyně • 0.1.0 | Zával / Cave-in**
+
+Česká survival hra z první osoby. Za zády máš zával, před sebou jedinou štolu. Najdi pojistku a obnov přívod vzduchu. První hratelná kapitola trvá desítky sekund až dvě minuty.
+
+[Česká dokumentace](docs/cs/README.md) · [English documentation](docs/en/README.md) · [Návod](docs/help/cs/getting-started.md) · [Stav vývoje](docs/memory/STATUS.md)
+
+## Spuštění / Launch
+
+Use Node.js 22+ and npm in the repository root. V kořenové složce spusť postupně tyto příkazy.
+
+```sh
+npm ci
+npm test
+npm run build
+```
+
+Otevři **dist/Jeskyne-0.1.0.html** v Chrome nebo Edge s WebGL 2. Samotný soubor index.html je šablona. Hotovou hru lze přenést samostatně a hrát offline.
+
+Open the built HTML file in a WebGL 2 browser. The interface is Czech. Recover the fuse, crouch under the rock and restart ventilation before air runs out. [Controls](docs/help/en/getting-started.md).
+
+**WASD** pohyb / move · **C** dřep / crouch · **E** použít / use · **F** světlo / light · **P** pauza / pause · **G** grafika / graphics · **I** výkon / stats
+
+---
+
+ChatGPT (Codex) · 2026-12-29 · 0.1.0
