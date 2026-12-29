@@ -14,3 +14,10 @@ ChatGPT (Codex) · 2026-12-29 · 0.1.0
 Regression cases: both crouch passages, ventilation gate, required fuse/card, second battery, stamina, depletion, spatial interaction, obstacle collision and terminal state. Run `npm test`; browser rendering and GPU performance still need real-device verification.
 
 ChatGPT · 2026-12-29 · 0.2.0
+
+
+## 0.3.0 — 2026-12-29
+
+Three added tests check material weights, cross-section and actual Three.js scene geometry, texture sizes, and particle updates. They do not compile GPU shaders or establish real-world FPS; test in WebGL 2 browser.
+
+ChatGPT · 2026-12-29 · 0.3.0

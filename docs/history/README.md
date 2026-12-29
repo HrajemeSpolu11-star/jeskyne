@@ -12,3 +12,10 @@ ChatGPT (Codex) · 2026-12-29 · 0.1.0
 0.2.0 — expanded cave route, movement, lighting, interactions, and web output. Version 0.1.0 history preserved.
 
 ChatGPT · 2026-12-29 · 0.2.0
+
+
+## 0.3.0 — 2026-12-29
+
+0.3.0 — separate procedural surface materials, four longitudinal geological regions, flatter floor, ceiling deposits, chunked debris, optional particles and drip sound.
+
+ChatGPT · 2026-12-29 · 0.3.0
