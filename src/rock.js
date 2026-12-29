@@ -49,6 +49,10 @@ function stoneMap(N,seed,style) {
   t.needsUpdate = true;
   return t;
 }
+function pixel(r,g,b){
+  const t=new T.DataTexture(new Uint8Array([r,g,b,255]),1,1);
+  t.needsUpdate=true;return t;
+}
 export function rock() {
   return new T.ShaderMaterial({
     side:T.DoubleSide,
@@ -56,6 +60,9 @@ export function rock() {
       stone:{value:stoneMap(512,417,1)},
       sediment:{value:stoneMap(256,9127,0)},
       ceilingMap:{value:stoneMap(256,3811,2)},
+      floorColor:{value:pixel(145,123,95)},wallColor:{value:pixel(135,135,130)},roofColor:{value:pixel(92,100,108)},
+      floorNormal:{value:pixel(128,128,255)},wallNormal:{value:pixel(128,128,255)},roofNormal:{value:pixel(128,128,255)},
+      photosReady:{value:0},textureView:{value:0},
       beam:{value:1},focus:{value:0},aim:{value:new T.Vector3()},light:{value:new T.Vector3()}
     },
     vertexShader:`
@@ -70,8 +77,18 @@ export function rock() {
     fragmentShader:`
       varying vec3 P,N,zone;
       uniform sampler2D stone,sediment,ceilingMap;
+      uniform sampler2D floorColor,wallColor,roofColor,floorNormal,wallNormal,roofNormal;
       uniform vec3 aim,light;
-      uniform float beam,focus;
+      uniform float beam,focus,photosReady,textureView;
+      vec3 tri(sampler2D tex,vec3 p,vec3 w){
+        return texture2D(tex,p.zy).rgb*w.x+texture2D(tex,p.xz).rgb*w.y+texture2D(tex,p.xy).rgb*w.z;
+      }
+      vec3 triRelief(sampler2D tex,vec3 p,vec3 w,vec3 n){
+        vec2 a=texture2D(tex,p.zy).rg*2.-1.;
+        vec2 b=texture2D(tex,p.xz).rg*2.-1.;
+        vec2 c=texture2D(tex,p.xy).rg*2.-1.;
+        return w.x*vec3(0.,a.y,a.x)+w.y*vec3(b.x,0.,b.y)+w.z*vec3(c.x,c.y,0.);
+      }
       void main(){
         vec3 V=cameraPosition-P;
         float d=max(length(V),.001);V/=d;
@@ -126,11 +143,30 @@ export function rock() {
         float roofBreak=abs(fract(roofTex.r*2.2+P.z*.28+P.x*.41)-.5);
         roof*=.48+.52*smoothstep(.02,.11,roofBreak);
         roof+=vec3(.18,.17,.13)*smoothstep(.56,.82,roofFine)*calcite*.55;
-        vec3 base=dirt*weights.x+wall*weights.y+roof*weights.z;
+        // Image-based material dominates; procedural signals only tint geological variation.
+        vec3 wp=P*.61,fp=P*1.04,rp=P*.82;
+        vec3 groundPhoto=tri(floorColor,fp,w);
+        vec3 wallPhoto=tri(wallColor,wp,w);
+        vec3 roofPhoto=tri(roofColor,rp,w);
+        vec3 rawPhoto=groundPhoto*weights.x+wallPhoto*weights.y+roofPhoto*weights.z;
+        if(textureView>.5){gl_FragColor=vec4(rawPhoto,1.);return;}
+        vec3 floorImage=groundPhoto*mix(vec3(1.13,1.06,.92),vec3(.69,.78,.85),puddle*.65);
+        vec3 wallImage=wallPhoto*mix(vec3(1.1,1.08,1.04),vec3(.76,.87,1.12),slate*.65);
+        wallImage=mix(wallImage,wallPhoto*vec3(1.24,.96,.72),rust*.55);
+        wallImage=mix(wallImage,wallPhoto*vec3(1.24,1.16,1.03),calcite*.45);
+        vec3 roofImage=roofPhoto*vec3(.86,.95,1.15);
+        vec3 imageBase=floorImage*weights.x+wallImage*weights.y+roofImage*weights.z;
+        vec3 procedural=dirt*weights.x+wall*weights.y+roof*weights.z;
+        vec3 base=mix(procedural,clamp(imageBase*1.15,0.,1.),photosReady*.94);
+        base=pow(max(base,vec3(.002)),vec3(2.2));
         vec3 perturb=weights.x*vec3(sand.g-.5,0.,sand.b-.5)*.58+
           weights.y*grad*1.65+weights.z*vec3(roofTex.g-.5,0.,roofTex.b-.5)*1.12;
+        vec3 photoRelief=triRelief(floorNormal,fp,w,n)*weights.x*.8+
+          triRelief(wallNormal,wp,w,n)*weights.y*1.35+
+          triRelief(roofNormal,rp,w,n)*weights.z*1.15;
+        photoRelief-=n*dot(n,photoRelief);
         perturb*=1.-weights.x*puddle*.75;
-        n=normalize(n-perturb);
+        n=normalize(n-perturb*.23+photoRelief*photosReady);
         vec3 toLight=light-P;
         float ld=max(length(toLight),.001);
         vec3 L=toLight/ld;
@@ -140,10 +176,10 @@ export function rock() {
         float diffuse=max(0.,dot(n,L));
         float gloss=weights.x*puddle*.85+weights.y*wallWet*.5+weights.z*roofWet*.78;
         float shine=pow(max(0.,dot(reflect(-L,n),V)),mix(12.,58.,weights.x*puddle))*gloss;
-        vec3 ambient=base*vec3(.14,.16,.19)*(.45+.55*diffuse);
-        vec3 col=ambient+cone*(base*(.24+diffuse)*vec3(1.12,1.,.86)+vec3(.72,.80,.85)*shine)/(1.+.105*ld*ld);
-        col=mix(col,vec3(.012,.018,.024),smoothstep(3.,mix(17.,25.,focus),d));
-        gl_FragColor=vec4(col,1.);
+        vec3 ambient=base*vec3(.045,.054,.070);
+        vec3 col=ambient+cone*(base*(.5+diffuse*1.7)*vec3(1.12,1.,.86)+vec3(.72,.80,.85)*shine*.45)/(1.+.078*ld*ld);
+        col=mix(col,vec3(.001,.002,.003),smoothstep(3.,mix(17.,25.,focus),d));
+        gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(1./2.2)),1.);
       }`
   });
 }

@@ -1,5 +1,6 @@
 import * as T from "three";
 import { world } from "./world.js";
+import { loadPhotoTextures } from "./texture-loader.js";
 import {
   fresh,
   clamp,
@@ -15,6 +16,7 @@ import {
 const el = (id) => document.getElementById(id);
 el("error").textContent =
   "Grafiku se nepodařilo spustit. Zkontroluj WebGL 2 a hardwarovou akceleraci.";
+el('start').disabled=true;
 const renderer = new T.WebGLRenderer(),
   scene = new T.Scene(),
   camera = new T.PerspectiveCamera(73, 1, 0.035, 80);
@@ -23,6 +25,12 @@ scene.background = new T.Color(0x040608);
 scene.fog = new T.Fog(0x040608, 6, 25);
 const { stone, items, gate, airFX } = world(scene),
   uniforms = stone.uniforms;
+let graphicsFailed=false,texturesLoaded=false;
+renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{
+  graphicsFailed=true;el('start').disabled=true;
+  el('error').textContent='Chyba grafického shaderu. Zobraz konzoli F12 pro detail.';
+  console.error('Cave shader error',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vertex),gl.getShaderInfoLog(fragment));
+};
 const torch=new T.SpotLight(0xffe6c6,9,24,.56,.45,1.6);
 scene.add(torch,torch.target,new T.AmbientLight(0x8799ad,.12));
 let vx=0,vs=0,beam=1;
@@ -119,6 +127,7 @@ addEventListener("keyup", (e) => keys.delete(e.code));
 addEventListener("keydown", (e) => {
   const k = e.code;
   if (e.repeat) return;
+  if(k==='KeyT'&&texturesLoaded){uniforms.textureView.value=1-uniforms.textureView.value;el('texture-status').textContent=uniforms.textureView.value?'TEXTURY: DIAGNOSTIKA':'TEXTURY 6/6';}
   if (k === "KeyG") {
     economy = !economy;
     resize();
@@ -228,5 +237,11 @@ function frame(t) {
   }
   requestAnimationFrame(frame);
 }
-frame(previous);
-el("error").textContent = "";
+el("error").textContent="Načítám obrazové textury…";
+loadPhotoTextures(uniforms,renderer,(done,total)=>{el("error").textContent="Textury "+done+"/"+total;})
+  .then(count=>{
+    texturesLoaded=true;
+    el("texture-status").textContent="TEXTURY "+count+"/6";
+    previous=performance.now();frame(previous);
+    if(!graphicsFailed){el("error").textContent="";el("start").disabled=false;}
+  }).catch(err=>{el("error").textContent="Textury se nepodařilo načíst: "+err.message;console.error(err);});

@@ -80,6 +80,8 @@
       border: 0;
       color: #171614;
     }
+    button:disabled {opacity:.5;cursor:wait;}
+    #texture-status {position:absolute;right:4vw;bottom:4vh;color:#d0c7ae;font:bold 11px monospace;z-index:4;pointer-events:none;}
     button:hover {
       background: #ffcf80;
     }
@@ -142,6 +144,7 @@
   </style>
   <body>
     <div id="shade"></div>
+    <div id="texture-status">TEXTURY 0/6</div>
     <div id="hud" hidden>
       <span id="stats"></span><b>01 &nbsp; / &nbsp; Zával</b>
       <div id="task"></div>
@@ -160,10 +163,11 @@
         WASD · pohyb &nbsp; / &nbsp; myš nebo šipky · pohled<br />E · použít
         &nbsp; / &nbsp; F · světlo &nbsp; / &nbsp; C · dřep &nbsp; / &nbsp;
         Shift · běh &nbsp; / &nbsp; R · režim svítilny<br />P · pauza &nbsp; / &nbsp; G · kvalita &nbsp; / &nbsp; I
-        · výkon<br /><span id="quality"></span> &nbsp; · &nbsp; v0.3.0
+        · výkon &nbsp; / &nbsp; T · kontrola textur<br /><span id="quality"></span> &nbsp; · &nbsp; v0.4.0
       </footer>
     </section>
     <div id="error">Načítám jeskyni…</div>
+    <!--textures-->
     <!--game-->
   </body>
 </html>

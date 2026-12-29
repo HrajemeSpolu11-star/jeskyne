@@ -52,3 +52,10 @@ SOFTWARE.
 ---
 
 ChatGPT (Codex) · 2026-12-29 · 0.1.0
+
+
+## 0.4.0 — 2026-12-29
+
+Poly Haven CC0 1.0 material assets: https://polyhaven.com/a/rock_ground (floor), https://polyhaven.com/a/rock_face_03 (walls), https://polyhaven.com/a/dark_rock (ceiling). Diffuse and OpenGL normal JPEG 1K files. License: https://polyhaven.com/license. Original images embedded in build output; no third-party runtime calls.
+
+ChatGPT · 2026-12-29 · 0.4.0
