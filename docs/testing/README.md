@@ -7,3 +7,10 @@ Před vydáním ověř na Windows také ztrátu zaměření, pauzu, restart po p
 ---
 
 ChatGPT (Codex) · 2026-12-29 · 0.1.0
+
+
+## 0.2.0 — 2026-12-29
+
+Regression cases: both crouch passages, ventilation gate, required fuse/card, second battery, stamina, depletion, spatial interaction, obstacle collision and terminal state. Run `npm test`; browser rendering and GPU performance still need real-device verification.
+
+ChatGPT · 2026-12-29 · 0.2.0
