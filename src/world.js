@@ -2,11 +2,14 @@ import * as T from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { center, width, floor, height, obstacles, pickups } from "./rules.js";
 import { rock, random } from "./rock.js";
+import { crossSection,isLowPassage } from "./surfaces.js";
+import { atmosphere } from "./atmosphere.js";
 export function world(scene) {
   const rand = random(31),
     stone = rock(),
-    parts = [],
+    parts = new Map(),
     positions = [],
+    zones = [],
     indices = [];
   const { sin, cos, abs } = Math;
   // Sweep an uneven, rounded rectangular section along the mine.
@@ -14,24 +17,23 @@ export function world(scene) {
   for (let j = 0; j <= 740; j++) {
     const s = j * 0.1 - 5;
     for (let k = 0; k < sides; k++) {
-      const a = (k * 2 * Math.PI) / sides,
-        shape = (v) => Math.sign(v) * Math.pow(abs(v), 0.61);
-      const x = shape(cos(a)),
-        y = shape(sin(a));
-      const u = s + 0.055 * (rand() - 0.5);
-      const roofHeight = height(s);
+      const a=(k*2*Math.PI)/sides;
+      const u=s+.035*(rand()-.5);
+      const roofHeight=height(s);
+      const {x,y,elevation,weights}=crossSection(a,s,roofHeight);
+      zones.push(...weights);
       const layer = 3.1 * y - 0.77 * u + 0.22 * sin(u * 1.8) + x * 0.6;
       const tooth =
         0.095 * sin(layer * 4) +
         0.055 * sin(layer * 8) +
         0.05 * cos(u * 4 + k * 0.27) +
         0.14 * (rand() - 0.5);
-      const r = width(u) + tooth + 0.08 * sin(k * 0.48 + u);
+      const r = width(u) + tooth + .08*sin(k*.48+u);
+      const roofRough=weights[2]*(.09*sin(s*1.15+k*.23)+.045*cos(s*3.3+k*.8));
       positions.push(
         center(u) + x * r,
         floor(u) +
-          (1 + y) * roofHeight * 0.5 +
-          (y < -0.78 ? 0.026 * (rand() - 0.5) : tooth * 0.68),
+          elevation + (weights[0]>.7?.012*(rand()-.5):tooth*.68+roofRough),
         -u,
       );
       if (j) {
@@ -43,6 +45,7 @@ export function world(scene) {
   }
   const tube = new T.BufferGeometry();
   tube.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+  tube.setAttribute("surfaceWeights",new T.Float32BufferAttribute(zones,3));
   tube.setIndex(indices);
   tube.computeVertexNormals();
   const flat = tube.toNonIndexed(),
@@ -54,11 +57,19 @@ export function world(scene) {
   const stride=sides*6;
   for(let j=0;j<740;j+=80){
     const g=new T.BufferGeometry(),start=j*stride*3,end=Math.min(740,j+80)*stride*3;
-    for(const key of ["position","normal"])g.setAttribute(key,new T.Float32BufferAttribute(flat.attributes[key].array.slice(start,end),3));
+    for(const key of ["position","normal","surfaceWeights"])g.setAttribute(key,new T.Float32BufferAttribute(flat.attributes[key].array.slice(start,end),3));
     g.computeBoundingSphere();scene.add(new T.Mesh(g,stone));
   }
   tube.dispose();flat.dispose();
-  function rubble(x, s, y, r, detail = 0) {
+  function addPart(g,s,weights){
+    const values=new Float32Array(g.attributes.position.count*3);
+    for(let i=0;i<values.length;i+=3)values.set(weights,i);
+    g.setAttribute('surfaceWeights',new T.BufferAttribute(values,3));
+    const chunk=Math.floor((s+5)/8);
+    if(!parts.has(chunk))parts.set(chunk,[]);
+    parts.get(chunk).push(g);
+  }
+  function rubble(x, s, y, r, detail = 0,weights=[.18,.82,0]) {
     const g = new T.IcosahedronGeometry(r, detail);
     g.deleteAttribute("uv");
     g.scale(1, 0.38 + 0.52 * rand(), 0.55 + 0.65 * rand());
@@ -66,11 +77,12 @@ export function world(scene) {
     g.rotateY(rand() * 6);
     g.rotateZ(rand() - 0.5);
     g.translate(center(s) + x, floor(s) + y, -s);
-    parts.push(g);
+    addPart(g,s,weights);
   }
-  for (let i = 0; i < 1700; i++) {
+  for (let i = 0; i < 2300; i++) {
     const s = rand() * 71 - 4,
-      edge = rand() < 0.8;
+      edge = rand() < .86;
+    if(!edge&&rand()<.55)continue;
     rubble(
       (rand() < 0.5 ? 1 : -1) *
         (edge ? width(s) * (0.69 + 0.32 * rand()) : rand()),
@@ -91,9 +103,25 @@ export function world(scene) {
   }
   for (let i = 0; i < 60; i++) rubble(rand() * 5 - 2.5, 69, rand() * 3, 0.76);
   for(const o of obstacles)rubble(o.x,o.s,.14,o.r,1);
-  const geo = mergeGeometries(parts);
-  scene.add(new T.Mesh(geo, stone));
-  for(const g of parts)g.dispose();
+  // Roof deposits anchored at the center crown; keep all crouch passages clear.
+  for(let i=0;i<120;i++){
+    const s=3+rand()*62;if(isLowPassage(s))continue;
+    const dome=s>37&&s<49;
+    if(!dome&&rand()<.55)continue;
+    const x=(rand()-.5)*width(s)*.7;
+    const h=(dome?.18:.06)+rand()*(dome?.72:.16);
+    const roofY=floor(s)+height(s)*(.94+.05*rand());
+    const g=new T.ConeGeometry(.035+rand()*(dome?.14:.075),h,5+Math.floor(rand()*4),1).toNonIndexed();
+    g.deleteAttribute("uv");g.rotateZ(Math.PI);g.translate(center(s)+x,roofY-h*.31,-s);
+    addPart(g,s,[0,.12,.88]);
+  }
+  // Merge debris in spatial chunks, not one permanent full-map draw call.
+  for(const group of parts.values()){
+    const geo=mergeGeometries(group);
+    if(!geo)throw new Error("Debris geometry merge failed");
+    geo.computeBoundingSphere();scene.add(new T.Mesh(geo,stone));
+    for(const g of group)g.dispose();
+  }
   const box = (parent, x, y, z, w, h, d, color) => {
     const m = new T.Mesh(
       new T.BoxGeometry(w, h, d),
@@ -167,10 +195,11 @@ export function world(scene) {
   for(const x of [-.9,.9])box(lift,x,1.35,.2,1.65,2.65,.12,0x536069);
   box(lift,0,1.1,.29,.27,.39,.11,0x344c50);
   for(const x of [-1.25,1.25])box(lift,x,2.3,.31,.16,.12,.08,0xff9a32);
-  for(const s of [4,12,24,34,48,59,64]){
+  for(const s of [4,12,24,34,59,64]){
     const g=group(s,0),w=width(s)-.28;
     for(const x of [-w,w])box(g,x,1.25,0,.19,2.5,.24,0x443329);
     box(g,0,2.48,0,w*2+.24,.2,.26,0x503b2b);
   }
-  return {stone,items,gate};
+  const airFX=atmosphere(scene,stone.uniforms);
+  return {stone,items,gate,airFX};
 }

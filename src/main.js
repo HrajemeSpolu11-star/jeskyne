@@ -21,7 +21,7 @@ const renderer = new T.WebGLRenderer(),
 document.body.append(renderer.domElement);
 scene.background = new T.Color(0x040608);
 scene.fog = new T.Fog(0x040608, 6, 25);
-const { stone, items, gate } = world(scene),
+const { stone, items, gate, airFX } = world(scene),
   uniforms = stone.uniforms;
 const torch=new T.SpotLight(0xffe6c6,9,24,.56,.45,1.6);
 scene.add(torch,torch.target,new T.AmbientLight(0x8799ad,.12));
@@ -38,6 +38,7 @@ let economy = true,
   walk = 0,
   step = 0,
   audio;
+let dripClock=0;
 const keys = new Set();
 function resize() {
   const scale = Math.min(
@@ -48,7 +49,7 @@ function resize() {
   renderer.setSize(innerWidth * scale, innerHeight * scale, false);
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
-  el("quality").textContent = economy ? "Úsporná grafika" : "Jemná grafika";
+  el("quality").textContent = economy ? "Úsporná grafika" : "Jemná grafika · částice";
 }
 resize();
 addEventListener("resize", resize);
@@ -139,6 +140,10 @@ addEventListener("keydown", (e) => {
 const held = (k) => Number(keys.has(k));
 function update(dt) {
   age += dt;
+  if((p.s>19&&p.s<28)||(p.s>37&&p.s<49)){
+    dripClock+=dt;
+    if(dripClock>2.8+1.4*Math.sin(age*.7)){sound(1050,.085,.023);dripClock=0;}
+  }else dripClock=0;
   yaw += (held("ArrowLeft") - held("ArrowRight")) * dt * 1.95;
   pitch = clamp(
     pitch + (held("ArrowUp") - held("ArrowDown")) * dt * 1.45,
@@ -205,6 +210,7 @@ function frame(t) {
     torch.target.position.copy(torch.position).addScaledVector(uniforms.aim.value,10);
     torch.angle=.56-.29*uniforms.focus.value;torch.intensity=9*beam*flicker;
     items.forEach((g,i)=>g.visible=!p[pickups[i].id]);gate.visible=!p.vent;
+    airFX.update(dt,!economy);
     renderer.render(scene, camera);
     frames++;
     if (t - last > 650) {
