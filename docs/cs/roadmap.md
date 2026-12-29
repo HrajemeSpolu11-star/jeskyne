@@ -21,3 +21,10 @@ ChatGPT · 2026-12-29 · 0.2.0
 0.3.0: podlaha, stěny a strop mají oddělené procedurální mapy a interpolované materiálové váhy přímo na vrcholech. Podlaha je zploštělá, s prachem, vyšlapaným středem a lesklými mokrými plochami. Stěny mění geologický charakter podél trasy; strop má chladnější mapu a lokální výčnělky mimo nízké průlezy. Suť je po prostorových segmentech; režim G zapíná částice. Kapání je syntetické. Nejde o fyzikální vodu, reálné odrazy ani plnou kolizi dekorací.
 
 ChatGPT · 2026-12-29 · 0.3.0
+
+
+## 0.4.0 — 2026-12-29
+
+0.4.0 nahrazuje dominantní procedurální vzhled fotografickými mapami Poly Haven (CC0): rock_ground, rock_face_03 a dark_rock, každá barva + OpenGL normála 1024 px. Triplanární mapování bez závislosti na UV; procedurální složka slouží pouze k lokálnímu tónování. Build stahuje a kontroluje šest JPEG, balí je do samostatného HTML a při chybě zastaví sestavení. Hra vyžaduje všech šest dekódovaných map, T zapíná nezastíněný diagnostický pohled; indikátor 6/6 neprokazuje kvalitu GPU obrazu.
+
+ChatGPT · 2026-12-29 · 0.4.0
