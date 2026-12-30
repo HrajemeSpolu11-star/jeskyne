@@ -1,0 +1,2 @@
+# Legal and distribution status
+Development prototype only. No commercial release, sales, payments, accounts, analytics or user-data collection implemented by the game. Do not infer publication terms from the public Git repository. No new open-source licence is selected on the owner's behalf. Before distribution review Godot engine notices, third-party asset licences, trademark/name, privacy if data collection is added, and relevant consumer/legal requirements for actual distribution model. This is a checklist, not legal approval. ChatGPT (OpenAI), 2026-12-30.

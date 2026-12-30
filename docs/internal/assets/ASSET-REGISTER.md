@@ -1,0 +1,2 @@
+# Asset origin register
+Current runtime meshes and textures: original procedural code in scripts/art/paint.gd, scripts/world/world.gd, scripts/player/player.gd and shaders/water.gdshader, created for the project by ChatGPT (OpenAI) on 2026-12-30. No external files or copied asset pack. The user-approved AI visual concept is a direction reference, not a game screenshot and not embedded in this repository. Future imported files require creator/source, applicable licence, modifications and permission record. No assertion of exclusive intellectual property rights.

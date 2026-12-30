@@ -1,0 +1,2 @@
+# ADR-001 — Godot and procedural vertical slice
+2026-12-30. Chosen Godot 4.x Compatibility renderer and modular 3D project with deterministic runtime geometry as first visual/interaction baseline. Benefits: no mandatory dependencies or asset downloads; easy to replace with authored meshes. Trade-off: editor preview requires running scene, primitive assets do not match concept fidelity. Preserve repo history; later use authored scenes/textures after engine verification. ChatGPT (OpenAI).

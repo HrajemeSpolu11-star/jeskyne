@@ -1,0 +1,2 @@
+# Threat model
+Offline prototype, no backend, networking, accounts, payments, remote commands or save file ingestion. Public Git repo: no credentials, private logs, personal data or secrets. Treat future file/mod imports as untrusted. Bound procedural loops, resource and campfire counts. Future saves need schema/version validation, bounded data, atomic writes and recovery. No editor control bridge with arbitrary remote code execution by default; require explicit local scope and least privilege. Verify dependencies and distribution separately. ChatGPT (OpenAI), 2026-12-30.
