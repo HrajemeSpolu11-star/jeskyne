@@ -50,3 +50,7 @@ Skutečné GLB assety, zvuk, scénické události a původní 84m průzkum. [Lic
 ## 0.7.1 — oprava mapování a objektů
 
 Triplanární mapování ve světových souřadnicích, neutrální barevnost, kontrolované umístění předmětů. [Záznam](docs/REPAIR_071.md).
+
+## 0.8.0 — prostorová geologie
+
+Skály, kořeny, krápníky a suť. [Záznam](docs/GEOLOGY_08.md).

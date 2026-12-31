@@ -2,7 +2,7 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {DRACOLoader} from 'three/addons/loaders/DRACOLoader.js';
-import {center,floorAt,walkBounds,supportAt,registerObstacle,ceilingAt} from './world.js';
+import {center,floorAt,walkBounds,supportAt,registerObstacle,ceilingAt,legal} from './world.js';
 const loader=new GLTFLoader(),draco=new DRACOLoader();
 draco.setDecoderPath('./vendor/addons/libs/draco/gltf/');draco.setWorkerLimit(2);loader.setDRACOLoader(draco);loader.setMeshoptDecoder(MeshoptDecoder);
 const ids=["rock_face_a","rock_chunk_a","boulder_large","earth_roots_a","pickaxe_old","stalagmite_tall","ribcage","skull_a","broken_cart","lantern"];
@@ -30,7 +30,7 @@ export function dress(scene,props){
     const x=edge-side*(radius+margin),ground=supportAt(x,dd,radius,.14);
     if(!ground||ceilingAt(x,dd)-ground.max<s.y+.12||Math.abs(x-center(dd))<collisionRadius+1.05)continue;
     if(placed.some(p=>Math.hypot(p.position.x-x,p.userData.depth-dd)<p.userData.radius+collisionRadius+.12))continue;
-    if(blocking&&!registerObstacle(x,dd,collisionRadius))continue;
+    if(!legal(x,dd))continue;if(blocking&&!registerObstacle(x,dd,collisionRadius))continue;
     pivot.position.set(x,ground.min-.018-bounds.min.y,-dd);pivot.userData.depth=dd;pivot.userData.radius=collisionRadius;
     scene.add(pivot);placed.push(pivot);return pivot;
    }

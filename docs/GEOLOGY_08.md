@@ -1,0 +1,2 @@
+# 0.8.0 — geologické objekty — 2026-12-31
+Autor: ChatGPT. 122 větších skalních útvarů (89 výstupků), 12 větvených kořenových soustav, 36 stropních útvarů, 415 kusů suti. 18 skalních útvarů před 10m. 12 různých meshů, tři materiály, odlišná zemina a strop. Dávky v 10m úsecích; bez dynamických stínů. Podlahové velké skály mají kolizní obálku, stěnové výstupky a stropní prvky mají konzervativní umístění, nikoli mesh kolize. Matematický test 84m trasy prošel. Vzhled a FPS nebyly ověřeny na GPU. Starší dokumentace zachována.

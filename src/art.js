@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {rng,ring,center,floor,LENGTH,SIDES,ROWS,slice,floorAt,walkBounds,ceilingAt,supportAt,pillars,GOAL,BACK} from './world.js';
 import {surfaceMaterial,propMaterial} from './materials.js';
+import {geologicalDressing} from './geology.js';
 const TAU=Math.PI*2;
 function profileMesh(assets){
  const N=SIDES,rows=ROWS,group=new T.Group();
@@ -86,8 +87,9 @@ export function cave(scene,assets){
  rock(x,d,s*(1+r()*.6),s*.55,s*.8,0,r()*TAU,0,floorAt(x,d)-.013,i%4);}
  for(const {geo,mat,matrices,zone} of batches.values()){const mesh=new T.InstancedMesh(geo,mat,matrices.length);matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.minDepth=zone*12-2;mesh.userData.maxDepth=(zone+1)*12+2;scene.add(mesh);}
  for(const p of pillars)scene.add(column(assets,p));
+ const geology=geologicalDressing(scene,assets);console.info('Geological dressing',geology);
  const updateVisibility=depth=>{for(const mesh of shell.children)mesh.visible=mesh.userData.maxDepth>=depth-36&&mesh.userData.minDepth<=depth+36;for(const mesh of scene.children){if(mesh.userData.minDepth!==undefined)mesh.visible=mesh.userData.maxDepth>=depth-36&&mesh.userData.minDepth<=depth+36;}};
  // Only restrained cool reflected light at the far bend; no fantasy crystals or unrelated objects.
  const hint=new T.PointLight(0x9ca8ae,5.5,6,2);hint.position.set(center(GOAL+1),floor(GOAL+1)+1.2,-GOAL-1);scene.add(hint);
- return {updateVisibility};
+ return {updateVisibility,geology};
 }
