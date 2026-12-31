@@ -34,3 +34,7 @@ Deset materiálů Poly Haven CC0, 20 map, lokální WebP distribuce, triplanárn
 ## Verze 0.4.0 — geologický reliéf
 
 Souvislý členitý skalní plášť, kolize odvozené z průřezů, plynulé prolínání podlahy, ukotvené dekorace. [Dokumentace](docs/GEOMETRY_04.md).
+
+## Verze 0.5.0 — jedna komponovaná scéna
+
+31 m přírodní vápencové jeskyně inspirované fotografiemi. Ručně určené průřezy, hranatá suť, skutečné stíny baterky, jediný průchod. [Dokumentace](docs/SCENE_05.md).
