@@ -1,25 +1,41 @@
 import * as T from 'three';
-import {rng,ring,center,floor,LENGTH,SIDES,ROWS,slice,floorAt,walkBounds,GOAL,BACK} from './world.js';
+import {rng,ring,center,floor,LENGTH,SIDES,ROWS,slice,floorAt,walkBounds,ceilingAt,pillars,GOAL,BACK} from './world.js';
 import {surfaceMaterial,propMaterial} from './materials.js';
 const TAU=Math.PI*2;
 function profileMesh(assets){
- const pos=[],uv=[],norm=[],colors=[],N=SIDES,rows=ROWS;
+ const N=SIDES,rows=ROWS,group=new T.Group();
  const v=(i,j)=>new T.Vector3(...slice(i)[(j+N)%N]);
  const grid=[];
- for(let i=0;i<=rows;i++)for(let j=0;j<=N;j++){
-  const p=v(i,j),t=v(i,j+1).sub(v(i,j-1)),along=v(Math.min(rows,i+1),j).sub(v(Math.max(0,i-1),j)),n=t.cross(along).normalize();
-  grid.push({p,n,u:j/N*5,v:i/rows*LENGTH*.5});
+ for(let i=0;i<=rows;i++){
+  let u=0;
+  for(let j=0;j<=N;j++){
+   const p=v(i,j),t=v(i,j+1).sub(v(i,j-1)),along=v(Math.min(rows,i+1),j).sub(v(Math.max(0,i-1),j)),n=t.cross(along).normalize();
+   if(j>0)u+=p.distanceTo(v(i,j-1));
+   const h=p.y-floor(-p.z),curvature=v(i,j+1).add(v(i,j-1)).addScaledVector(p,-2).dot(n);
+   const ao=T.MathUtils.clamp(.89+.22*curvature-.13*Math.exp(-h*h/.42),.63,1);
+   grid.push({p,n,u:u*.65,v:i/rows*LENGTH*.65,ao});
+  }
  }
- function tri(a,b,c){const face=b.p.clone().sub(a.p).cross(c.p.clone().sub(a.p)).normalize();
-  for(const q of [a,b,c]){const n=q.n.clone().lerp(face,q.n.y>.75?.04:.24).normalize();pos.push(...q.p);norm.push(...n);uv.push(q.u,q.v);
-   // Subtle crevice darkening on the lower wall and under ledges; no random triangle colours.
-   const h=q.p.y-floor(-q.p.z),s=.79+.16*Math.min(1,Math.max(0,h/.75))+.05*Math.max(0,n.y);
-   colors.push(s,s,s);
-  }}
- for(let i=0;i<rows;i++)for(let j=0;j<N;j++){const a=grid[i*(N+1)+j],b=grid[i*(N+1)+j+1],c=grid[(i+1)*(N+1)+j],d=grid[(i+1)*(N+1)+j+1];if((i+j)%2){tri(a,b,c);tri(b,d,c);}else{tri(a,b,d);tri(a,d,c);}}
- const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(norm,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- const mat=surfaceMaterial(assets,'wet_rock','dark_stone','lichen_rock',{roughness:.96,normal:.27});mat.vertexColors=true;
- const mesh=new T.Mesh(g,mat);mesh.receiveShadow=true;mesh.castShadow=true;return mesh;
+ const mat=surfaceMaterial(assets,'wet_rock','dark_stone','lichen_rock');mat.vertexColors=true;
+ for(let first=0;first<rows;first+=32){
+  const last=Math.min(rows,first+32),pos=[],uv=[],norm=[],colors=[],idx=[];
+  for(let i=first;i<=last;i++)for(let j=0;j<=N;j++){
+   const q=grid[i*(N+1)+j];pos.push(...q.p);norm.push(...q.n);uv.push(q.u,q.v);colors.push(q.ao,q.ao,q.ao);
+  }
+  for(let i=0;i<last-first;i++)for(let j=0;j<N;j++){const a=i*(N+1)+j,b=a+1,c=a+N+1,d=c+1;idx.push(a,b,c,b,d,c);}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(norm,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeBoundingSphere();
+  const mesh=new T.Mesh(g,mat);mesh.userData.minDepth=first/rows*LENGTH;mesh.userData.maxDepth=last/rows*LENGTH;group.add(mesh);
+ }
+ return group;
+}
+function column(assets,p){
+ const x=center(p.d)+p.offset,y=floorAt(x,p.d)-.18,top=ceilingAt(x,p.d)+.32,h=top-y,n=10,levels=9,positions=[],uv=[],idx=[],r=rng(90+Math.floor(p.d*10));
+ const contour=Array.from({length:n},()=>.83+r()*.26);
+ for(let i=0;i<=levels;i++){const t=i/levels,flare=.69+.28*Math.pow(Math.abs(2*t-1),2)+.10*Math.sin(t*17);
+  for(let j=0;j<=n;j++){const a=j/n*TAU,s=contour[j%n]*flare;positions.push(x+Math.cos(a)*p.rx*s+.11*Math.sin(t*8),y+h*t,-p.d+Math.sin(a)*p.rz*s+.08*Math.sin(t*10));uv.push(j/n*3,t*h*.65);}
+ }
+ for(let i=0;i<levels;i++)for(let j=0;j<n;j++){const a=i*(n+1)+j,b=a+1,c=a+n+1,d=c+1;idx.push(a,c,b,b,c,d);}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return new T.Mesh(g,propMaterial(assets,'wet_rock',0xc2bdb2));
 }
 // Irregular hewn fragments, not spheres: bevelled polygonal slabs with different footprints and broken caps.
 function fragment(seed){
@@ -35,8 +51,8 @@ function fragment(seed){
 }
 export function cave(scene,assets){
  const r=rng(141),shell=profileMesh(assets);scene.add(shell);
- const rockMats=[0xbab9ad,0xb0aaa0,0xc3b9a2,0xa9aba5].map(t=>propMaterial(assets,'wet_rock',t));
- const geos=Array.from({length:10},(_,i)=>fragment(300+i));
+ const rockMats=[0xbab9ad,0xa9aba5].map(t=>propMaterial(assets,'wet_rock',t));
+ const geos=Array.from({length:4},(_,i)=>fragment(300+i));
  const batches=new Map();
  function rock(x,d,sx,sy,sz,rx,ry,rz,baseY,matId=0){
   const geo=geos[Math.floor(r()*geos.length)],mat=rockMats[matId%rockMats.length],o=new T.Object3D();
@@ -44,10 +60,10 @@ export function cave(scene,assets){
   const a=geo.attributes.position;let min=Infinity;const p=new T.Vector3();
   for(let i=0;i<a.count;i++){p.fromBufferAttribute(a,i).applyMatrix4(o.matrix);min=Math.min(min,p.y);}
   o.position.set(x,baseY-min,-d);o.updateMatrix();
-  const key=geo.uuid+mat.uuid;if(!batches.has(key))batches.set(key,{geo,mat,matrices:[]});batches.get(key).matrices.push(o.matrix.clone());
+  const zone=Math.floor(d/12);const key=zone+geo.uuid+mat.uuid;if(!batches.has(key))batches.set(key,{geo,mat,matrices:[],zone});batches.get(key).matrices.push(o.matrix.clone());
  }
  const capMat=propMaterial(assets,'dark_stone',0x6b6b63);
- for(const d of [.03,30.96]){const cap=new T.Mesh(new T.PlaneGeometry(12,9),capMat);cap.position.set(center(d),3,-d);cap.receiveShadow=true;scene.add(cap);}
+ for(const d of [.03,LENGTH-.04]){const cap=new T.Mesh(new T.PlaneGeometry(12,9),capMat);cap.position.set(center(d),3,-d);cap.receiveShadow=true;scene.add(cap);}
  // Collapse silhouette: giant tilted strata wedged into the rear wall, then smaller fragments in a sloping talus apron.
  const mainSlabs=[
  [-1.65,.90,1.25,3.1,.85,.10,.55,-.32,.0],
@@ -58,18 +74,20 @@ export function cave(scene,assets){
  [-2.0,1.40,.85,.9,.60,.24,.2,.4,.0]
  ];
  for(const [x,d,sx,sy,sz,rx,ry,rz,dy] of mainSlabs)rock(center(d)+x,d,sx,sy,sz,rx,ry,rz,floor(d)+dy,0);
- for(let i=0;i<72;i++){const d=.8+r()*1.7,x=center(d)+(r()-.5)*4.9,scale=.12+Math.pow(r(),2)*.49;rock(x,d,scale*(1+r()*.6),scale*(.48+r()*.8),scale*(.7+r()*.65),(r()-.5)*.85,r()*TAU,(r()-.5)*.85,floorAt(x,d)-.025,i%4);}
+ for(let i=0;i<48;i++){const d=.8+r()*1.7,x=center(d)+(r()-.5)*4.9,scale=.12+Math.pow(r(),2)*.49;rock(x,d,scale*(1+r()*.6),scale*(.48+r()*.8),scale*(.7+r()*.65),(r()-.5)*.85,r()*TAU,(r()-.5)*.85,floorAt(x,d)-.025,i%4);}
  // Deliberate debris banks at the sides of the single path. Actual floor sampled at every placement.
- for(let i=0;i<245;i++){
-  const d=3.05+r()*25.5,[l,h]=walkBounds(d),side=r()<.5?-1:1,edge=side<0?l:h;
+ for(let i=0;i<180;i++){
+  const d=3.05+r()*(LENGTH-6),[l,h]=walkBounds(d),side=r()<.5?-1:1,edge=side<0?l:h;
   const s=.065+Math.pow(r(),2.5)*.21,x=edge+side*(s+.07+r()*.24);
   rock(x,d,s*(1.1+r()*.6),s*(.45+r()*.7),s*(.75+r()*.65),(r()-.5)*.8,r()*TAU,(r()-.5)*.8,floorAt(x,d)-.025,i%4);
  }
  // Gravel across the visible floor, below the step-height envelope (no large obstacles in the path).
- for(let i=0;i<300;i++){const d=3+r()*25,[l,h]=walkBounds(d),x=l+r()*(h-l),s=.025+r()*.067;
+ for(let i=0;i<85;i++){const d=3+r()*(LENGTH-6),[l,h]=walkBounds(d),x=l+r()*(h-l),s=.025+r()*.067;
  rock(x,d,s*(1+r()*.6),s*.55,s*.8,0,r()*TAU,0,floorAt(x,d)-.013,i%4);}
- for(const {geo,mat,matrices} of batches.values()){const mesh=new T.InstancedMesh(geo,mat,matrices.length);matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);}
+ for(const {geo,mat,matrices,zone} of batches.values()){const mesh=new T.InstancedMesh(geo,mat,matrices.length);matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.minDepth=zone*12-2;mesh.userData.maxDepth=(zone+1)*12+2;scene.add(mesh);}
+ for(const p of pillars)scene.add(column(assets,p));
+ const updateVisibility=depth=>{for(const mesh of shell.children)mesh.visible=mesh.userData.maxDepth>=depth-36&&mesh.userData.minDepth<=depth+36;for(const mesh of scene.children){if(mesh.userData.minDepth!==undefined)mesh.visible=mesh.userData.maxDepth>=depth-36&&mesh.userData.minDepth<=depth+36;}};
  // Only restrained cool reflected light at the far bend; no fantasy crystals or unrelated objects.
  const hint=new T.PointLight(0x9ca8ae,5.5,6,2);hint.position.set(center(GOAL+1),floor(GOAL+1)+1.2,-GOAL-1);scene.add(hint);
- return new T.Group(); // previous loop's beacon rotation is intentionally inert.
+ return {updateVisibility};
 }
