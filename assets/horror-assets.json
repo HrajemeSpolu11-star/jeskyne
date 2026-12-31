@@ -1,0 +1,84 @@
+{
+  "models": [
+    {
+      "id": "rock_face_a",
+      "author": "Rock Face 01 — Dario Barresi",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/rock_face_a.glb"
+    },
+    {
+      "id": "rock_chunk_a",
+      "author": "Rock 07 — Jenelle van Heerden",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/rock_chunk_a.glb"
+    },
+    {
+      "id": "boulder_large",
+      "author": "Boulder 01 — Rico Cilliers",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/boulder_large.glb"
+    },
+    {
+      "id": "earth_roots_a",
+      "author": "Root Cluster 01 — Jenelle van Heerden, Rico Cilliers",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/earth_roots_a.glb"
+    },
+    {
+      "id": "pickaxe_old",
+      "author": "Picke Dirty 01 — Dennis Halbeck",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/pickaxe_old.glb"
+    },
+    {
+      "id": "stalagmite_tall",
+      "author": "Rock — Quaternius",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/stalagmite_tall.glb"
+    },
+    {
+      "id": "ribcage",
+      "author": "Ribcage — Kay Lousberg",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/ribcage.glb"
+    },
+    {
+      "id": "skull_a",
+      "author": "Skull — Kay Lousberg",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/skull_a.glb"
+    },
+    {
+      "id": "broken_cart",
+      "author": "Broken Cart — Quaternius",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/broken_cart.glb"
+    },
+    {
+      "id": "lantern",
+      "author": "Lantern — Kay Lousberg",
+      "license": "CC0-1.0",
+      "url": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/models/cave/lantern.glb"
+    }
+  ],
+  "stylized": [
+    {
+      "id": "cliff005",
+      "folder": "1Mzda8dG7w_tLYkQqR8k2FIdS4UrS6Wge",
+      "license": "CC0-1.0",
+      "author": "Katsukagi / Stylized Textures"
+    },
+    {
+      "id": "cliff003",
+      "folder": "1GlxtmUeTcOilcwcawH4wDlpyCU8agKsA",
+      "license": "CC0-1.0",
+      "author": "Katsukagi / Stylized Textures"
+    },
+    {
+      "id": "rockfloor",
+      "folder": "1E32jEfIPn1o0-YV_fxh0krvwLhMLQszV",
+      "license": "CC0-1.0",
+      "author": "Katsukagi / Stylized Textures"
+    }
+  ]
+}

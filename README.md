@@ -42,3 +42,7 @@ Souvislý členitý skalní plášť, kolize odvozené z průřezů, plynulé pr
 ## Verze 0.6.0 — rozsah a výkon
 
 84 m průzkumu, velké komory, kolizní pilíře, optimalizované vykreslování a měření FPS. [Dokumentace](docs/PERFORMANCE_06.md).
+
+## Verze 0.7.0 — hororová atmosféra
+
+Skutečné GLB assety, zvuk, scénické události a původní 84m průzkum. [Licence a dokumentace](docs/HORROR_07.md).

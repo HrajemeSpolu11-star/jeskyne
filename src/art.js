@@ -12,7 +12,7 @@ function profileMesh(assets){
    const p=v(i,j),t=v(i,j+1).sub(v(i,j-1)),along=v(Math.min(rows,i+1),j).sub(v(Math.max(0,i-1),j)),n=t.cross(along).normalize();
    if(j>0)u+=p.distanceTo(v(i,j-1));
    const h=p.y-floor(-p.z),curvature=v(i,j+1).add(v(i,j-1)).addScaledVector(p,-2).dot(n);
-   const ao=T.MathUtils.clamp(.89+.22*curvature-.13*Math.exp(-h*h/.42),.63,1);
+   const ao=T.MathUtils.clamp(.91+.48*curvature-.17*Math.exp(-h*h/.42),.46,1);
    grid.push({p,n,u:u*.65,v:i/rows*LENGTH*.65,ao});
   }
  }
@@ -74,15 +74,15 @@ export function cave(scene,assets){
  [-2.0,1.40,.85,.9,.60,.24,.2,.4,.0]
  ];
  for(const [x,d,sx,sy,sz,rx,ry,rz,dy] of mainSlabs)rock(center(d)+x,d,sx,sy,sz,rx,ry,rz,floor(d)+dy,0);
- for(let i=0;i<48;i++){const d=.8+r()*1.7,x=center(d)+(r()-.5)*4.9,scale=.12+Math.pow(r(),2)*.49;rock(x,d,scale*(1+r()*.6),scale*(.48+r()*.8),scale*(.7+r()*.65),(r()-.5)*.85,r()*TAU,(r()-.5)*.85,floorAt(x,d)-.025,i%4);}
+ for(let i=0;i<28;i++){const d=.8+r()*1.7,x=center(d)+(r()-.5)*4.9,scale=.12+Math.pow(r(),2)*.49;rock(x,d,scale*(1+r()*.6),scale*(.48+r()*.8),scale*(.7+r()*.65),(r()-.5)*.85,r()*TAU,(r()-.5)*.85,floorAt(x,d)-.025,i%4);}
  // Deliberate debris banks at the sides of the single path. Actual floor sampled at every placement.
- for(let i=0;i<180;i++){
+ for(let i=0;i<110;i++){
   const d=3.05+r()*(LENGTH-6),[l,h]=walkBounds(d),side=r()<.5?-1:1,edge=side<0?l:h;
   const s=.065+Math.pow(r(),2.5)*.21,x=edge+side*(s+.07+r()*.24);
   rock(x,d,s*(1.1+r()*.6),s*(.45+r()*.7),s*(.75+r()*.65),(r()-.5)*.8,r()*TAU,(r()-.5)*.8,floorAt(x,d)-.025,i%4);
  }
  // Gravel across the visible floor, below the step-height envelope (no large obstacles in the path).
- for(let i=0;i<85;i++){const d=3+r()*(LENGTH-6),[l,h]=walkBounds(d),x=l+r()*(h-l),s=.025+r()*.067;
+ for(let i=0;i<65;i++){const d=3+r()*(LENGTH-6),[l,h]=walkBounds(d),x=l+r()*(h-l),s=.025+r()*.067;
  rock(x,d,s*(1+r()*.6),s*.55,s*.8,0,r()*TAU,0,floorAt(x,d)-.013,i%4);}
  for(const {geo,mat,matrices,zone} of batches.values()){const mesh=new T.InstancedMesh(geo,mat,matrices.length);matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.minDepth=zone*12-2;mesh.userData.maxDepth=(zone+1)*12+2;scene.add(mesh);}
  for(const p of pillars)scene.add(column(assets,p));
