@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {rng,center,width,floor,ring,legal,stepPosition,START,END} from '../src/world.js';
+test('seed is deterministic',()=>{const a=rng(5),b=rng(5);for(let i=0;i<100;i++)assert.equal(a(),b());});
+test('entire centerline is walkable and finite',()=>{for(let d=START;d<=END;d+=.1){assert.ok(legal(center(d),d));assert.ok(width(d)>1.5);assert.ok(Number.isFinite(floor(d)));for(let j=0;j<24;j++)assert.ok(ring(d,j*Math.PI/12).every(Number.isFinite));}});
+test('rubble and end prevent passage',()=>{const a=stepPosition({x:center(START),d:START},0,-100),b=stepPosition({x:center(END),d:END},0,20);assert.ok(a.d>=START-.8);assert.ok(b.d<=END);});
+test('walls prevent lateral escape',()=>{for(let d=START;d<END;d+=2){const p=stepPosition({x:center(d),d},30,0);assert.ok(legal(p.x,p.d));}});
+test('small forward steps can traverse corridor',()=>{let p={x:center(START),d:START};while(p.d<77.9){const d=p.d+.1;const n=stepPosition(p,center(d)-p.x,.1);assert.ok(n.d>p.d);p=n;}assert.ok(p.d>=77.9);});

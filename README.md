@@ -1,1 +1,22 @@
 # jeskyne
+
+## Prototyp 0.1.0 — Pod kamenem
+
+Kreslená low-poly průzkumná hra z první osoby v Three.js. Probudíš se v jeskyni, za tebou je zavalený průchod, před tebou jediný tunel. Najdi zářící minerál.
+
+Vyžaduje Node.js 20+ (pouze příprava projektu), moderní desktopový prohlížeč s WebGL 2, klávesnici a myš.
+
+```sh
+npm install
+npm test
+npm run build
+npm start
+```
+
+Otevři http://127.0.0.1:4173. Pro statický hosting použij složku dist po sestavení; není potřeba aplikační server ani účet. Three.js je lokální součást sestavení.
+
+WASD pohyb, myš rozhlížení, Shift běh, F světlo, E interakce, Esc pauza. Po nalezení minerálu lze kapitolu restartovat.
+
+[Technická dokumentace a stav ověření](docs/PROTOTYPE.md).
+
+2026-12-31 — ChatGPT: první webový prototyp.
