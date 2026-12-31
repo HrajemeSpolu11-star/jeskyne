@@ -20,3 +20,9 @@ WASD pohyb, myš rozhlížení, Shift běh, F světlo, E interakce, Esc pauza. P
 [Technická dokumentace a stav ověření](docs/PROTOTYPE.md).
 
 2026-12-31 — ChatGPT: první webový prototyp.
+
+## Verze 0.2.0 — geologie a výtvarný průchod
+
+Přepracované asymetrické průřezy, tři procedurální malované materiály, skalní vrstvy, instancované balvany, nové krápníky a krystaly. Hratelná kapitola i ovládání zachovány. Online: https://jeskyne.pages.dev
+
+2026-12-31 — ChatGPT. Podrobnosti: [vizuální průchod](docs/VISUAL_PASS_02.md).
