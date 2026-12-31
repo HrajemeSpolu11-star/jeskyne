@@ -1,0 +1,25 @@
+import * as T from 'three';
+import {START,END,EYE,center,floor,stepPosition,nearby,clamp} from './world.js';
+import {cave} from './art.js';
+const $=s=>document.querySelector(s), game=$('#game'), overlay=$('#overlay'), play=$('#play'), hud=$('#hud'), cross=$('#crosshair'), msg=$('#message');
+const scene=new T.Scene();scene.background=new T.Color(0x101b20);scene.fog=new T.FogExp2(0x101b20,.047);
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;game.append(renderer.domElement);
+const camera=new T.PerspectiveCamera(72,1,.06,110);camera.rotation.order='YXZ';scene.add(camera);
+scene.add(new T.HemisphereLight(0x91b4b8,0x4e3b2d,.56));
+const lamp=new T.SpotLight(0xffddb0,48,27,Math.PI*.32,.67,2);lamp.position.set(.13,-.15,0);lamp.target.position.set(0,0,-1);camera.add(lamp,lamp.target);
+const fill=new T.PointLight(0xe4b788,2.2,5,2);camera.add(fill);
+const beacon=cave(scene);
+let p={x:center(START),d:START},yaw=0,pitch=0,active=false,started=false,finished=false,lightOn=true,age=0,clock=0,noticeUntil=0,walking=0;
+const keys=new Set(), canvas=renderer.domElement;
+function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}resize();addEventListener('resize',resize);
+function tell(text,seconds=4){msg.textContent=text;noticeUntil=clock+seconds;}
+function pause(){active=false;keys.clear();overlay.hidden=false;cross.hidden=true;if(!finished&&started){$('#title').textContent='Pauza';$('#description').textContent='Ticho. Jen kapky vody a tvůj dech.';play.textContent='Pokračovat';}}
+function reset(){p={x:center(START),d:START};yaw=0;pitch=0;finished=false;started=false;age=0;walking=0;lightOn=true;lamp.visible=fill.visible=true;$('#objective').textContent='Najdi cestu z jeskyně.';msg.textContent='';}
+play.addEventListener('click',()=>{if(finished)reset();try{const result=canvas.requestPointerLock();result?.catch(()=>tell('Pro ovládání myší povol uzamčení kurzoru.'));}catch{tell('Prohlížeč nepovolil ovládání myší.');}});
+document.addEventListener('pointerlockchange',()=>{if(document.pointerLockElement===canvas&&!finished){active=true;overlay.hidden=true;hud.hidden=false;cross.hidden=false;if(!started){started=true;tell('Za tebou se zřítila skála. Pokračuj tunelem.',6);}}else pause();});
+document.addEventListener('pointerlockerror',()=>{pause();$('#description').textContent='Ovládání myší nebylo povoleno. Zkus kliknout znovu nebo otevři hru v samostatné kartě.';});
+document.addEventListener('mousemove',e=>{if(active){yaw-=e.movementX*.0022;pitch=clamp(pitch-e.movementY*.0022,-1.45,1.45);}});
+function interact(){if(nearby(p.d,START,1.6)){tell('Kamenný zával je neprůchodný. Musím dál.');return;}if(nearby(p.d,78,2)&&Math.abs(p.x-center(78))<1.6){finished=true;active=false;keys.clear();document.exitPointerLock();$('#objective').textContent='Kapitola I dokončena';$('#title').textContent='Světlo v hlubinách';$('#description').textContent='Našel jsi podivný zářící minerál. Odtud bude pokračovat příští kapitola.';play.textContent='Hrát znovu';overlay.hidden=false;cross.hidden=true;msg.textContent='';}else tell('Tady není nic k prozkoumání.',2);}
+addEventListener('keydown',e=>{if(!active)return;if(['KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight','KeyF','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys.add(e.code);if(!e.repeat&&e.code==='KeyF'){lightOn=!lightOn;lamp.visible=fill.visible=lightOn;}if(!e.repeat&&e.code==='KeyE')interact();});addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();if(active)document.exitPointerLock();});
+let last=performance.now();renderer.setAnimationLoop(now=>{const dt=clamp((now-last)/1000,0,.05);last=now;if(active){clock+=dt;age+=dt;let f=Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown')),s=Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft'));let len=Math.hypot(f,s);if(len){const speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?4.7:2.9;f/=len;s/=len;const prev=p;p=stepPosition(p,(-Math.sin(yaw)*f+Math.cos(yaw)*s)*speed*dt,(Math.cos(yaw)*f+Math.sin(yaw)*s)*speed*dt);walking+=Math.hypot(p.x-prev.x,p.d-prev.d)*6;}if(clock>noticeUntil)msg.textContent=nearby(p.d,78,2)?'E – prozkoumat zářící minerál':nearby(p.d,START,1.6)?'E – prozkoumat zával':'';$('#depth').textContent='Průzkum: '+Math.round(p.d-START)+' m';$('#lamp').textContent=lightOn?'Světlo: zapnuto [F]':'Světlo: vypnuto [F]';}
+ const wake=started?Math.max(0,1-age/2.5):1;camera.position.set(p.x,floor(p.d)+EYE-wake*.65+(active&&(keys.has('KeyW')||keys.has('KeyA')||keys.has('KeyS')||keys.has('KeyD'))?Math.sin(walking)*.025:0),-p.d);camera.rotation.set(pitch-wake*.22,yaw,wake*.08);beacon.rotation.y+=dt*.45;renderer.render(scene,camera);});

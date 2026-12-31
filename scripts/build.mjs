@@ -1,0 +1,8 @@
+import {mkdir,cp,rm,writeFile} from 'node:fs/promises';
+await rm('dist',{recursive:true,force:true});await mkdir('dist/vendor',{recursive:true});
+for(const p of ['index.html','style.css','src'])await cp(p,'dist/'+p,{recursive:true});
+await cp('node_modules/three/build','dist/vendor/three',{recursive:true});
+await cp('node_modules/three/LICENSE','dist/vendor/THREE-LICENSE.txt');
+const {readFile}=await import('node:fs/promises');
+for(const p of ['main.js','art.js']){const path='dist/src/'+p;await writeFile(path,(await readFile(path,'utf8')).replace("from 'three'","from '../vendor/three/three.module.js'"));}
+console.log('Build ready: dist/');
