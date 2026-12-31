@@ -8,3 +8,5 @@ test('complete scene traversable',()=>{let p={x:center(START),d:START};for(let i
 
 test('84m route and two walkable chambers',()=>{assert.ok(GOAL-START>=84);for(const d of [24,61]){const [l,r]=walkBounds(d);assert.ok(r-l>5);}});
 test('columns are solid and reach ceiling',()=>{for(const p of pillars){const x=center(p.d)+p.offset;assert.ok(!legal(x,p.d));assert.ok(ceilingAt(x,p.d)>floorAt(x,p.d)+2.5);}});
+
+test('placement rejects unsupported footprints',async()=>{const {supportAt,walkBounds,center}=await import('../src/world.js');for(let d=5;d<88;d+=2){const [l,r]=walkBounds(d);assert.equal(supportAt(r+2,d,.4),null);assert.equal(supportAt(l-2,d,.4),null);assert.ok(supportAt(center(d),d,.2,.3));}});

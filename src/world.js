@@ -37,6 +37,23 @@ function floorRow(x,i){const r=slice(i);let y=Infinity;for(let j=0;j<SIDES;j++){
 export function floorAt(x,d){const t=clamp(d/LENGTH*ROWS,0,ROWS),i=Math.floor(t);return mix(floorRow(x,i),floorRow(x,Math.min(ROWS,i+1)),t-i);}
 export const pillars=[{d:23.6,offset:-3.35,rx:.92,rz:1.04},{d:27.5,offset:3.2,rx:.77,rz:.94},{d:60.5,offset:3.6,rx:1.04,rz:1.15},{d:64.2,offset:-3.5,rx:.92,rz:1.05}];
 export function ceilingAt(x,d){const t=clamp(d/LENGTH*ROWS,0,ROWS),i=Math.floor(t);function upper(row){const r=slice(row);let y=-Infinity;for(let j=0;j<SIDES;j++){const a=r[j],b=r[j+1];if((a[0]<=x&&b[0]>x)||(b[0]<=x&&a[0]>x))y=Math.max(y,mix(a[1],b[1],(x-a[0])/(b[0]-a[0])));}return Number.isFinite(y)?y:floor(d)+height(d);}return mix(upper(i),upper(Math.min(ROWS,i+1)),t-i);}
-export function legal(x,d){if(!Number.isFinite(x)||!Number.isFinite(d)||d<BACK||d>END)return false;const [l,r]=walkBounds(d);return x>=l&&x<=r&&!pillars.some(p=>((x-center(p.d)-p.offset)/(p.rx*1.35+BODY))**2+((d-p.d)/(p.rz*1.35+BODY))**2<1);}
+// Sample only genuine floor surfaces; never silently place a prop on an outside fallback.
+export function supportAt(x,d,radius=.25,maxSlope=.20){
+ if(![x,d,radius].every(Number.isFinite)||radius<0||d-radius<0||d+radius>LENGTH)return null;
+ const heights=[];
+ for(const dz of [-radius,0,radius])for(const dx of [-radius,0,radius]){
+  const xx=x+dx,dd=d+dz,[l,r]=walkBounds(dd);
+  if(xx<l-.12||xx>r+.12)return null;
+  const y=floorAt(xx,dd);if(!Number.isFinite(y)||ceilingAt(xx,dd)-y<1.6)return null;heights.push(y);
+ }
+ const min=Math.min(...heights),max=Math.max(...heights);
+ return max-min<=maxSlope?{min,max,y:(min+max)*.5}:null;
+}
+export const obstacles=[];
+export function registerObstacle(x,d,r){
+ if(![x,d,r].every(Number.isFinite)||r<=0||Math.abs(x-center(d))<r+BODY+1)return false;
+ obstacles.push({x,d,r});return true;
+}
+export function legal(x,d){if(!Number.isFinite(x)||!Number.isFinite(d)||d<BACK||d>END)return false;const [l,r]=walkBounds(d);return x>=l&&x<=r&&!obstacles.some(o=>Math.hypot(x-o.x,d-o.d)<o.r+BODY)&&!pillars.some(p=>((x-center(p.d)-p.offset)/(p.rx*1.35+BODY))**2+((d-p.d)/(p.rz*1.35+BODY))**2<1);}
 export function stepPosition(p,dx,dd){if(![p.x,p.d,dx,dd].every(Number.isFinite))return p;let x=p.x,d=p.d;const n=Math.max(1,Math.ceil(Math.hypot(dx,dd)/.08));for(let i=0;i<n;i++){if(legal(x+dx/n,d+dd/n)){x+=dx/n;d+=dd/n;}else{if(legal(x+dx/n,d))x+=dx/n;if(legal(x,d+dd/n))d+=dd/n;}}return {x,d};}
 export function nearby(d,target,r=2){return Math.abs(d-target)<=r;}

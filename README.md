@@ -46,3 +46,7 @@ Souvislý členitý skalní plášť, kolize odvozené z průřezů, plynulé pr
 ## Verze 0.7.0 — hororová atmosféra
 
 Skutečné GLB assety, zvuk, scénické události a původní 84m průzkum. [Licence a dokumentace](docs/HORROR_07.md).
+
+## 0.7.1 — oprava mapování a objektů
+
+Triplanární mapování ve světových souřadnicích, neutrální barevnost, kontrolované umístění předmětů. [Záznam](docs/REPAIR_071.md).
