@@ -49,11 +49,23 @@ export function supportAt(x,d,radius=.25,maxSlope=.20){
  const min=Math.min(...heights),max=Math.max(...heights);
  return max-min<=maxSlope?{min,max,y:(min+max)*.5}:null;
 }
+export function wallSpan(d,y){
+ const t=clamp(d/LENGTH*ROWS,0,ROWS),i=Math.floor(t),a=slice(i),b=slice(Math.min(ROWS,i+1));
+ return atHeight(a.map((p,j)=>p.map((v,k)=>mix(v,b[j][k],t-i))),y);
+}
+export const rockBarriers=[];
+export function safeBarrier(b){
+ if(![b.x0,b.x1,b.d0,b.d1].every(Number.isFinite)||b.x0>=b.x1||b.d0>=b.d1)return false;
+ for(let d=Math.max(BACK,b.d0-BODY);d<=Math.min(END,b.d1+BODY)+.0001;d+=.05){
+  const c=center(d);if(c>=b.x0-BODY-.65&&c<=b.x1+BODY+.65)return false;
+ }return true;
+}
+export function registerRockBarrier(b){if(!safeBarrier(b))return false;rockBarriers.push(b);return true;}
 export const obstacles=[];
 export function registerObstacle(x,d,r){
  if(![x,d,r].every(Number.isFinite)||r<=0||Math.abs(x-center(d))<r+BODY+1)return false;
  obstacles.push({x,d,r});return true;
 }
-export function legal(x,d){if(!Number.isFinite(x)||!Number.isFinite(d)||d<BACK||d>END)return false;const [l,r]=walkBounds(d);return x>=l&&x<=r&&!obstacles.some(o=>Math.hypot(x-o.x,d-o.d)<o.r+BODY)&&!pillars.some(p=>((x-center(p.d)-p.offset)/(p.rx*1.35+BODY))**2+((d-p.d)/(p.rz*1.35+BODY))**2<1);}
+export function legal(x,d){if(!Number.isFinite(x)||!Number.isFinite(d)||d<BACK||d>END)return false;const [l,r]=walkBounds(d);return x>=l&&x<=r&&!rockBarriers.some(b=>x>b.x0-BODY&&x<b.x1+BODY&&d>b.d0-BODY&&d<b.d1+BODY)&&!obstacles.some(o=>Math.hypot(x-o.x,d-o.d)<o.r+BODY)&&!pillars.some(p=>((x-center(p.d)-p.offset)/(p.rx*1.35+BODY))**2+((d-p.d)/(p.rz*1.35+BODY))**2<1);}
 export function stepPosition(p,dx,dd){if(![p.x,p.d,dx,dd].every(Number.isFinite))return p;let x=p.x,d=p.d;const n=Math.max(1,Math.ceil(Math.hypot(dx,dd)/.08));for(let i=0;i<n;i++){if(legal(x+dx/n,d+dd/n)){x+=dx/n;d+=dd/n;}else{if(legal(x+dx/n,d))x+=dx/n;if(legal(x,d+dd/n))d+=dd/n;}}return {x,d};}
 export function nearby(d,target,r=2){return Math.abs(d-target)<=r;}

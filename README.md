@@ -54,3 +54,7 @@ Triplanární mapování ve světových souřadnicích, neutrální barevnost, k
 ## 0.8.0 — prostorová geologie
 
 Skály, kořeny, krápníky a suť. [Záznam](docs/GEOLOGY_08.md).
+
+## 0.9.0 — komponovaná hororová scéna
+
+Skalní masivy, kořenové závěsy, krápníky, skutečné materiály a WebGL ověření. [Dokumentace](docs/SCENE_09.md).

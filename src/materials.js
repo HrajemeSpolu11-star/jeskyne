@@ -22,7 +22,7 @@ export async function loadMaterials(){
  // Use original colour maps as-is, no photographic stylization or recolouring.
  for(const [key,dest] of [['cliff005','wet_rock'],['cliff003','dark_stone'],['rockfloor','cave_mud']]){
   const item=installed?.stylized?.[key];if(!item)continue;
-  try{const t=await loader.loadAsync('./textures/'+item.file);const c=document.createElement('canvas');c.width=c.height=1024;c.getContext('2d').drawImage(t.image,0,0,1024,1024);t.dispose();const g=c.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,c.width,c.height),p=im.data;for(let i=0;i<p.length;i+=4){const l=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];const shade=dest==='cave_mud'?.81:.91;p[i]=(l+(p[i]-l)*.16)*shade;p[i+1]=(l+(p[i+1]-l)*.16)*shade*1.025;p[i+2]=(l+(p[i+2]-l)*.16)*shade*1.06;}g.putImageData(im,0,0);a[dest].color.dispose();a[dest].color=setTexture(new T.CanvasTexture(c),true);a[dest].original=key;}catch(e){console.warn('Original map unavailable',key,e);}
+  try{const t=await loader.loadAsync('./textures/'+item.file);const c=document.createElement('canvas');c.width=c.height=1024;c.getContext('2d').drawImage(t.image,0,0,1024,1024);t.dispose();const g=c.getContext('2d',{willReadFrequently:true}),im=g.getImageData(0,0,c.width,c.height),p=im.data;for(let i=0;i<p.length;i+=4){const l=.2126*p[i]+.7152*p[i+1]+.0722*p[i+2];const shade=dest==='cave_mud'?.88:.94;p[i]=(l+(p[i]-l)*.42)*shade;p[i+1]=(l+(p[i+1]-l)*.42)*shade*1.025;p[i+2]=(l+(p[i+2]-l)*.42)*shade*1.06;}g.putImageData(im,0,0);a[dest].color.dispose();a[dest].color=setTexture(new T.CanvasTexture(c),true);a[dest].original=key;}catch(e){console.warn('Original map unavailable',key,e);}
  }return a;
 }
 export function surfaceMaterial(assets,primary,second,third,{tint=0xffffff}={}){
@@ -34,7 +34,7 @@ export function surfaceMaterial(assets,primary,second,third,{tint=0xffffff}={}){
    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 cavePos; varying vec3 caveN; uniform sampler2D caveGround; uniform sampler2D caveRoof;');
    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
      vec3 n=normalize(caveN), w=pow(abs(n),vec3(5.0)); w/=max(dot(w,vec3(1.0)),.0001);
-     vec3 p=cavePos*.31;
+     vec3 p=cavePos*.26;
      // World coordinates preserve rock size even on wide chambers and uneven roofs.
      vec4 rockX=texture2D(map,p.zy),rockY=texture2D(map,p.xz),rockZ=texture2D(map,p.xy);
      vec4 stone=rockX*w.x+rockY*w.y+rockZ*w.z;
@@ -45,7 +45,7 @@ export function surfaceMaterial(assets,primary,second,third,{tint=0xffffff}={}){
      diffuseColor*=mix(stone,soil,ground);
    `);
  };
- m.customProgramCacheKey=()=> 'cave-world-projection-v9';
+ m.customProgramCacheKey=()=> 'cave-world-projection-v10';
  return m;
 }
 export function propMaterial(assets,id,color=0xffffff){return new T.MeshLambertMaterial({map:assets[id].color,color,side:T.DoubleSide});}

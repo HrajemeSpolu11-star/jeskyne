@@ -42,8 +42,5 @@ export function dress(scene,props){
  place('broken_cart',43,1,[1.15,.85,1.35],.3,true);
  place('ribcage',62,-1,[.72,.35,1.1],.9);
  place('skull_a',63,-1,[.23,.29,.26],1);
- for(const [d,side] of [[21,1],[27,-1],[57,1],[64,-1],[79,1]])place('stalagmite_tall',d,side,[.55,1.55,.65],d,true);
- for(const [d,side] of [[19,-1],[26,1],[58,-1],[67,1],[82,1]])place('rock_chunk_a',d,side,[1.15,.85,.85],d,true);
- for(const [d,side] of [[8,1],[24,-1],[44,1],[60,1],[70,-1]])place('rock_face_a',d,side,[.9,.8,1.2],d,true);
  return {update(depth){for(const p of placed)p.visible=Math.abs(depth-p.userData.depth)<29;},count:placed.length};
 }

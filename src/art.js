@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {rng,ring,center,floor,LENGTH,SIDES,ROWS,slice,floorAt,walkBounds,ceilingAt,supportAt,pillars,GOAL,BACK} from './world.js';
 import {surfaceMaterial,propMaterial} from './materials.js';
-import {geologicalDressing} from './geology.js';
+import {authoredScene} from './authored-scene.js';
 const TAU=Math.PI*2;
 function profileMesh(assets){
  const N=SIDES,rows=ROWS,group=new T.Group();
@@ -76,18 +76,12 @@ export function cave(scene,assets){
  ];
  for(const [x,d,sx,sy,sz,rx,ry,rz,dy] of mainSlabs)rock(center(d)+x,d,sx,sy,sz,rx,ry,rz,floor(d)+dy,0);
  for(let i=0;i<28;i++){const d=.8+r()*1.7,x=center(d)+(r()-.5)*3.2,scale=.12+Math.pow(r(),2)*.36;if(!supportAt(x,d,scale,.17))continue;rock(x,d,scale*(1+r()*.6),scale*(.48+r()*.8),scale*(.7+r()*.65),(r()-.5)*.85,r()*TAU,(r()-.5)*.85,floorAt(x,d)-.025,i%4);}
- // Deliberate debris banks at the sides of the single path. Actual floor sampled at every placement.
- for(let i=0;i<110;i++){
-  const d=3.05+r()*(LENGTH-6),[l,h]=walkBounds(d),side=r()<.5?-1:1,edge=side<0?l:h;
-  const s=.065+Math.pow(r(),2.5)*.15,x=edge-side*(s+.08+r()*.14);if(!supportAt(x,d,s,.12))continue;
-  rock(x,d,s*(1.1+r()*.6),s*(.45+r()*.7),s*(.75+r()*.65),(r()-.5)*.8,r()*TAU,(r()-.5)*.8,floorAt(x,d)-.025,i%4);
- }
  // Gravel across the visible floor, below the step-height envelope (no large obstacles in the path).
- for(let i=0;i<65;i++){const d=3+r()*(LENGTH-6),[l,h]=walkBounds(d),x=l+r()*(h-l),s=.025+r()*.067;
+ for(let i=0;i<30;i++){const d=3+r()*(LENGTH-6),[l,h]=walkBounds(d),x=l+r()*(h-l),s=.025+r()*.067;
  rock(x,d,s*(1+r()*.6),s*.55,s*.8,0,r()*TAU,0,floorAt(x,d)-.013,i%4);}
  for(const {geo,mat,matrices,zone} of batches.values()){const mesh=new T.InstancedMesh(geo,mat,matrices.length);matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingSphere();mesh.userData.minDepth=zone*12-2;mesh.userData.maxDepth=(zone+1)*12+2;scene.add(mesh);}
  for(const p of pillars)scene.add(column(assets,p));
- const geology=geologicalDressing(scene,assets);console.info('Geological dressing',geology);
+ const geology=authoredScene(scene,assets);console.info('Geological dressing',geology);
  const updateVisibility=depth=>{for(const mesh of shell.children)mesh.visible=mesh.userData.maxDepth>=depth-36&&mesh.userData.minDepth<=depth+36;for(const mesh of scene.children){if(mesh.userData.minDepth!==undefined)mesh.visible=mesh.userData.maxDepth>=depth-36&&mesh.userData.minDepth<=depth+36;}};
  // Only restrained cool reflected light at the far bend; no fantasy crystals or unrelated objects.
  const hint=new T.PointLight(0x9ca8ae,5.5,6,2);hint.position.set(center(GOAL+1),floor(GOAL+1)+1.2,-GOAL-1);scene.add(hint);
