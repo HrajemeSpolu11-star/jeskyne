@@ -26,3 +26,7 @@ WASD pohyb, myš rozhlížení, Shift běh, F světlo, E interakce, Esc pauza. P
 Přepracované asymetrické průřezy, tři procedurální malované materiály, skalní vrstvy, instancované balvany, nové krápníky a krystaly. Hratelná kapitola i ovládání zachovány. Online: https://jeskyne.pages.dev
 
 2026-12-31 — ChatGPT. Podrobnosti: [vizuální průchod](docs/VISUAL_PASS_02.md).
+
+## Verze 0.3.0 — skutečné materiály
+
+Deset materiálů Poly Haven CC0, 20 map, lokální WebP distribuce, triplanární barevné mapování a plynulé normály. Materiály se při sestavení stáhnou z připnutého zdroje. [Původ a licence](docs/MATERIALS_03.md).

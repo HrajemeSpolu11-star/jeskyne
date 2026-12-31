@@ -1,0 +1,112 @@
+[
+  {
+    "id": "wet_rock",
+    "asset": "seaside_rock",
+    "author": "Dimitrios Savva",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/seaside_rock",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/wet_rock_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/wet_rock_normal.webp"
+    }
+  },
+  {
+    "id": "dark_stone",
+    "asset": "dark_rock_02",
+    "author": "Amal Kumar",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/dark_rock_02",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/dark_stone_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/dark_stone_normal.webp"
+    }
+  },
+  {
+    "id": "lichen_rock",
+    "asset": "lichen_rock",
+    "author": "Rico Cilliers",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/lichen_rock",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/lichen_rock_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/lichen_rock_normal.webp"
+    }
+  },
+  {
+    "id": "moss_rock",
+    "asset": "mossy_rock",
+    "author": "Rob Tuytel",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/mossy_rock",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/moss_rock_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/moss_rock_normal.webp"
+    }
+  },
+  {
+    "id": "cave_mud",
+    "asset": "mud_forest",
+    "author": "eye-candy.xyz",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/mud_forest",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/cave_mud_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/cave_mud_normal.webp"
+    }
+  },
+  {
+    "id": "grit",
+    "asset": "gravel_stones",
+    "author": "Amal Kumar",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/gravel_stones",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/grit_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/grit_normal.webp"
+    }
+  },
+  {
+    "id": "pebbles",
+    "asset": "dry_river_pebbles",
+    "author": "Amal Kumar",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/dry_river_pebbles",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/pebbles_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/pebbles_normal.webp"
+    }
+  },
+  {
+    "id": "dirt",
+    "asset": "brown_mud_rocks_01",
+    "author": "Rob Tuytel",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/brown_mud_rocks_01",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/dirt_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/dirt_normal.webp"
+    }
+  },
+  {
+    "id": "mud",
+    "asset": "brown_mud_03",
+    "author": "Rob Tuytel",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/brown_mud_03",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/mud_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/mud_normal.webp"
+    }
+  },
+  {
+    "id": "trail",
+    "asset": "rocky_trail_02",
+    "author": "Amal Kumar",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/rocky_trail_02",
+    "files": {
+      "color": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/trail_color.webp",
+      "normal": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/b4c23648723b07ea745545d5d6b9ba3b50126346/public/textures/trail_normal.webp"
+    }
+  }
+]
